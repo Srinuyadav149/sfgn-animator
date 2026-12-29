@@ -1,0 +1,9 @@
+[package]
+name = "anim-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Minimal zero-dependency local preview server backed by anim-core"
+
+[dependencies]
+anim-core = { path = "../anim-core" }

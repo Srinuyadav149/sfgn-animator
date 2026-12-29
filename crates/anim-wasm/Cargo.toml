@@ -1,0 +1,12 @@
+[package]
+name = "anim-wasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Minimal zero-dependency WebAssembly bridge for anim-core"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anim-core = { path = "../anim-core" }

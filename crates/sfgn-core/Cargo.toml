@@ -1,0 +1,8 @@
+[package]
+name = "sfgn-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Vendored zero-copy Simple Flat Graph Notation (SFGN v1.0) core parser and topology engine"
+
+[dependencies]

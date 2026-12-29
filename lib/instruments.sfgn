@@ -1,0 +1,315 @@
+>:
+  "kind": "scene"
+  "title": "Telemetry Instruments Library"
+  > ["dial_gauge", "dual_ring_hud", "meter_ring", "led_strip_4", "status_pill", "oscilloscope_frame"]
+
+# 270-degree analog gauge with sweep arc and rotating needle_arm group.
+"dial_gauge":
+  "kind": "group"
+  > ["dg_track", "dg_inner", "dg_arc", "dg_needle_arm", "dg_cap", "dg_val", "dg_lbl"]
+
+"dg_track":
+  "kind": "arc"
+  "r": 76
+  "start": 135
+  "sweep": 270
+  "stroke": "#1e293b"
+  "width": 12
+
+"dg_inner":
+  "kind": "circle"
+  "r": 58
+  "stroke": "#1e3a5f"
+  "width": 1.5
+  "dash": true
+
+"dg_arc":
+  "kind": "arc"
+  "r": 76
+  "start": 135
+  "sweep": 12
+  "stroke": "#38bdf8"
+  "width": 12
+
+"dg_needle_arm":
+  "kind": "group"
+  "rotate": -135
+  > ["dg_needle"]
+
+"dg_needle":
+  "kind": "line"
+  "from": [0, 8]
+  "to": [0, -64]
+  "stroke": "#f8fafc"
+  "width": 3
+
+"dg_cap":
+  "kind": "circle"
+  "r": 7
+  "fill": "#38bdf8"
+  "stroke": "#0f172a"
+  "width": 2
+
+"dg_val":
+  "kind": "text"
+  "at": [0, 40]
+  "value": "0"
+  "font": "mono bold 26"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"dg_lbl":
+  "kind": "text"
+  "at": [0, 66]
+  "value": "GAUGE"
+  "font": "mono 13"
+  "fill": "#94a3b8"
+  "align": "center"
+
+# Counter-rotating precision HUD rings.
+"dual_ring_hud":
+  "kind": "group"
+  > ["dr_outer_rot", "dr_inner_rot"]
+
+"dr_outer_rot":
+  "kind": "group"
+  > ["dr_o1", "dr_o2", "dr_o3", "dr_o4"]
+
+"dr_o1":
+  "kind": "arc"
+  "r": 232
+  "start": -35
+  "sweep": 70
+  "stroke": "#38bdf8"
+  "width": 4
+
+"dr_o2":
+  "kind": "arc"
+  "r": 232
+  "start": 145
+  "sweep": 70
+  "stroke": "#38bdf8"
+  "width": 4
+
+"dr_o3":
+  "kind": "arc"
+  "r": 232
+  "start": 55
+  "sweep": 36
+  "stroke": "#1e3a5f"
+  "width": 2
+
+"dr_o4":
+  "kind": "arc"
+  "r": 232
+  "start": 235
+  "sweep": 36
+  "stroke": "#1e3a5f"
+  "width": 2
+
+"dr_inner_rot":
+  "kind": "group"
+  > ["dr_i1", "dr_i2", "dr_i3"]
+
+"dr_i1":
+  "kind": "arc"
+  "r": 162
+  "start": 0
+  "sweep": 90
+  "stroke": "#34d399"
+  "width": 3
+
+"dr_i2":
+  "kind": "arc"
+  "r": 162
+  "start": 120
+  "sweep": 90
+  "stroke": "#fbbf24"
+  "width": 3
+
+"dr_i3":
+  "kind": "arc"
+  "r": 162
+  "start": 240
+  "sweep": 90
+  "stroke": "#38bdf8"
+  "width": 3
+
+# Standalone radial meter ring.
+"meter_ring":
+  "kind": "group"
+  > ["mr_track", "mr_prog", "mr_val", "mr_lbl"]
+
+"mr_track":
+  "kind": "circle"
+  "r": 62
+  "fill": "#0a1222"
+  "stroke": "#1e293b"
+  "width": 10
+
+"mr_prog":
+  "kind": "arc"
+  "r": 62
+  "start": -90
+  "sweep": 0
+  "stroke": "#34d399"
+  "width": 10
+
+"mr_val":
+  "kind": "text"
+  "at": [0, -4]
+  "value": "0%"
+  "font": "mono bold 26"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"mr_lbl":
+  "kind": "text"
+  "at": [0, 22]
+  "value": "SYNC"
+  "font": "mono 12"
+  "fill": "#94a3b8"
+  "align": "center"
+
+# 4-bit horizontal LED housing strip.
+"led_strip_4":
+  "kind": "group"
+  > ["ls_frame", "ls_b3", "ls_b2", "ls_b1", "ls_b0"]
+
+"ls_frame":
+  "kind": "rect"
+  "size": [196, 44]
+  "radius": 10
+  "fill": "#091120"
+  "stroke": "#1e3a5f"
+  "width": 1.5
+
+"ls_b3":
+  "kind": "circle"
+  "at": [-63, 0]
+  "r": 11
+  "fill": "#38bdf8"
+  "stroke": "#334155"
+  "width": 2
+  "alpha": 0.22
+
+"ls_b2":
+  "kind": "circle"
+  "at": [-21, 0]
+  "r": 11
+  "fill": "#34d399"
+  "stroke": "#334155"
+  "width": 2
+  "alpha": 0.22
+
+"ls_b1":
+  "kind": "circle"
+  "at": [21, 0]
+  "r": 11
+  "fill": "#fbbf24"
+  "stroke": "#334155"
+  "width": 2
+  "alpha": 0.22
+
+"ls_b0":
+  "kind": "circle"
+  "at": [63, 0]
+  "r": 11
+  "fill": "#fb7185"
+  "stroke": "#334155"
+  "width": 2
+  "alpha": 0.22
+
+# Compact status indicator pill.
+"status_pill":
+  "kind": "group"
+  > ["sp_bg", "sp_dot", "sp_lbl"]
+
+"sp_bg":
+  "kind": "rect"
+  "size": [164, 40]
+  "radius": 20
+  "fill": "#0d1729"
+  "stroke": "#34d399"
+  "width": 2
+
+"sp_dot":
+  "kind": "circle"
+  "at": [-58, 0]
+  "r": 6
+  "fill": "#34d399"
+
+"sp_lbl":
+  "kind": "text"
+  "at": [10, 0]
+  "value": "ONLINE"
+  "font": "mono bold 16"
+  "fill": "#e2e8f0"
+  "align": "center"
+
+# Crisp oscilloscope screen with center axes and dashed grid guides.
+"oscilloscope_frame":
+  "kind": "group"
+  > ["os_bg", "os_gx1", "os_gx2", "os_gy1", "os_gy2", "os_ax", "os_ay", "os_tag"]
+
+"os_bg":
+  "kind": "rect"
+  "size": [428, 250]
+  "radius": 12
+  "fill": "#060d18"
+  "stroke": "#1e3a5f"
+  "width": 2
+
+"os_gx1":
+  "kind": "line"
+  "from": [-107, -118]
+  "to": [-107, 118]
+  "stroke": "#142238"
+  "width": 1
+  "dash": true
+
+"os_gx2":
+  "kind": "line"
+  "from": [107, -118]
+  "to": [107, 118]
+  "stroke": "#142238"
+  "width": 1
+  "dash": true
+
+"os_gy1":
+  "kind": "line"
+  "from": [-208, -62]
+  "to": [208, -62]
+  "stroke": "#142238"
+  "width": 1
+  "dash": true
+
+"os_gy2":
+  "kind": "line"
+  "from": [-208, 62]
+  "to": [208, 62]
+  "stroke": "#142238"
+  "width": 1
+  "dash": true
+
+"os_ax":
+  "kind": "line"
+  "from": [-208, 0]
+  "to": [208, 0]
+  "stroke": "#1e3a5f"
+  "width": 1.5
+
+"os_ay":
+  "kind": "line"
+  "from": [0, -118]
+  "to": [0, 118]
+  "stroke": "#1e3a5f"
+  "width": 1.5
+
+"os_tag":
+  "kind": "text"
+  "at": [-194, -104]
+  "value": "CH1 · HARMONIC"
+  "font": "mono 12"
+  "fill": "#64748b"
+  "align": "left"

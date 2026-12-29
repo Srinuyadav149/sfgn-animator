@@ -1,0 +1,148 @@
+>:
+  "kind": "scene"
+  "title": "Sorting Bars Visualizer"
+  "size": [1920, 1080]
+  "fps": 60
+  "bg": "#0b1120"
+  "duration": 6.5
+  > ["title", "status", "baseline", "bars", "trace", "timeline"]
+
+"title":
+  "kind": "text"
+  "at": [960, 110]
+  "value": "Bubble Sort Step Trace (CSV + Expr + Core Rects)"
+  "font": "sans bold 44"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"status":
+  "kind": "text"
+  "at": [960, 170]
+  "expr": "step {tick}  ·  state: [{b0}, {b1}, {b2}, {b3}, {b4}]"
+  "font": "mono 26"
+  "fill": "#34d399"
+  "align": "center"
+
+"baseline":
+  "kind": "line"
+  "from": [420, 820]
+  "to": [1500, 820]
+  "stroke": "#475569"
+  "width": 4
+
+"bars":
+  "kind": "group"
+  "at": [960, 820]
+  > ["bar"#0, "bar"#1, "bar"#2, "bar"#3, "bar"#4, "lbl"#0, "lbl"#1, "lbl"#2, "lbl"#3, "lbl"#4]
+
+"bar"#0:
+  "kind": "rect"
+  "at": [-360, 0]
+  "size": [120, 200]
+  "radius": 10
+  "fill": "#38bdf8"
+  "bind_h": "b0 * 44"
+  "bind_y": "-b0 * 22"
+
+"bar"#1:
+  "kind": "rect"
+  "at": [-180, 0]
+  "size": [120, 200]
+  "radius": 10
+  "fill": "#38bdf8"
+  "bind_h": "b1 * 44"
+  "bind_y": "-b1 * 22"
+
+"bar"#2:
+  "kind": "rect"
+  "at": [0, 0]
+  "size": [120, 200]
+  "radius": 10
+  "fill": "#38bdf8"
+  "bind_h": "b2 * 44"
+  "bind_y": "-b2 * 22"
+
+"bar"#3:
+  "kind": "rect"
+  "at": [180, 0]
+  "size": [120, 200]
+  "radius": 10
+  "fill": "#38bdf8"
+  "bind_h": "b3 * 44"
+  "bind_y": "-b3 * 22"
+
+"bar"#4:
+  "kind": "rect"
+  "at": [360, 0]
+  "size": [120, 200]
+  "radius": 10
+  "fill": "#34d399"
+  "bind_h": "b4 * 44"
+  "bind_y": "-b4 * 22"
+
+"lbl"#0:
+  "kind": "text"
+  "at": [-360, 42]
+  "expr": "{b0}"
+  "font": "mono bold 28"
+  "fill": "#e2e8f0"
+  "align": "center"
+
+"lbl"#1:
+  "kind": "text"
+  "at": [-180, 42]
+  "expr": "{b1}"
+  "font": "mono bold 28"
+  "fill": "#e2e8f0"
+  "align": "center"
+
+"lbl"#2:
+  "kind": "text"
+  "at": [0, 42]
+  "expr": "{b2}"
+  "font": "mono bold 28"
+  "fill": "#e2e8f0"
+  "align": "center"
+
+"lbl"#3:
+  "kind": "text"
+  "at": [180, 42]
+  "expr": "{b3}"
+  "font": "mono bold 28"
+  "fill": "#e2e8f0"
+  "align": "center"
+
+"lbl"#4:
+  "kind": "text"
+  "at": [360, 42]
+  "expr": "{b4}"
+  "font": "mono bold 28"
+  "fill": "#e2e8f0"
+  "align": "center"
+
+"trace":
+  "kind": "trace"
+  "data": """csv
+tick,b0,b1,b2,b3,b4
+0,9,4,11,2,7
+1,4,9,11,2,7
+2,4,9,2,11,7
+3,4,9,2,7,11
+4,4,2,9,7,11
+5,4,2,7,9,11
+6,2,4,7,9,11
+"""
+
+"timeline":
+  "kind": "timeline"
+  "body": """anim
+seq:
+  cue "start_unsorted"
+  bind trace tick 0..6 during +0.0..+5.5 @ step
+  cue "sorted"
+  par:
+    at +0.0..+0.4  bar#0.fill: #38bdf8 -> #34d399 @ in_out
+    at +0.0..+0.4  bar#1.fill: #38bdf8 -> #34d399 @ in_out
+    at +0.0..+0.4  bar#2.fill: #38bdf8 -> #34d399 @ in_out
+    at +0.0..+0.4  bar#3.fill: #38bdf8 -> #34d399 @ in_out
+"""

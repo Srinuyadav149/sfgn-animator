@@ -1,0 +1,371 @@
+>:
+  "kind": "scene"
+  "title": "Chinna 64-Byte Core (Pass 2 Overview)"
+  "size": [1920, 1080]
+  "fps": 60
+  "bg": "#0b1120"
+  "duration": 8.5
+  > ["header", "byte_strip", "wires", "dend_bank", "soma_group", "pulses", "trace", "timeline"]
+
+"header":
+  "kind": "group"
+  "at": [960, 86]
+  > ["title_txt", "tick_txt"]
+
+"title_txt":
+  "kind": "text"
+  "at": [0, 0]
+  "value": "ChinnaSensoryMotor — 64/64 Byte Core"
+  "font": "sans bold 44"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"tick_txt":
+  "kind": "text"
+  "at": [0, 48]
+  "expr": "tick {tick} · inputs=0b{inputs:04b} · dend_fired=0b{dfired:04b} · soma={soma}/{thr} · fired={fired}"
+  "font": "mono 24"
+  "fill": "#38bdf8"
+  "align": "center"
+
+# 64/64 B cache-line layout strip (matches crates/chinna-core/src/neuron.rs)
+"byte_strip":
+  "kind": "group"
+  "at": [960, 920]
+  > ["strip_lbl", "b_terms", "b_swar", "b_scalar", "b_tag"]
+
+"strip_lbl":
+  "kind": "text"
+  "at": [0, -60]
+  "value": "Cache-Line Layout (64 / 64 bytes exact, #[repr(C, align(64))])"
+  "font": "mono 20"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"b_terms":
+  "kind": "group"
+  "at": [-500, 0]
+  > ["b_terms_rect", "b_terms_txt"]
+
+"b_terms_rect":
+  "kind": "rect"
+  "size": [340, 66]
+  "radius": 10
+  "fill": "#1e293b"
+  "stroke": "#64748b"
+  "width": 2
+
+"b_terms_txt":
+  "kind": "text"
+  "value": "0..16  terminals [u8;16]"
+  "font": "mono 17"
+  "fill": "#e2e8f0"
+  "align": "center"
+
+"b_swar":
+  "kind": "group"
+  "at": [0, 0]
+  > ["b_swar_rect", "b_swar_txt"]
+
+"b_swar_rect":
+  "kind": "rect"
+  "size": [610, 66]
+  "radius": 10
+  "fill": "#112a3e"
+  "stroke": "#38bdf8"
+  "width": 3
+
+"b_swar_txt":
+  "kind": "text"
+  "value": "16..48  6×SWAR u32 + soma/thr:u16 + slots"
+  "font": "mono 17"
+  "fill": "#e0f2fe"
+  "align": "center"
+
+"b_scalar":
+  "kind": "group"
+  "at": [455, 0]
+  > ["b_scalar_rect", "b_scalar_txt"]
+
+"b_scalar_rect":
+  "kind": "rect"
+  "size": [250, 66]
+  "radius": 10
+  "fill": "#1f2436"
+  "stroke": "#a78bfa"
+  "width": 2
+
+"b_scalar_txt":
+  "kind": "text"
+  "value": "48..59  flags/trace"
+  "font": "mono 17"
+  "fill": "#ede9fe"
+  "align": "center"
+
+"b_tag":
+  "kind": "group"
+  "at": [690, 0]
+  > ["b_tag_rect", "b_tag_txt"]
+
+"b_tag_rect":
+  "kind": "rect"
+  "size": [170, 66]
+  "radius": 10
+  "fill": "#2c2214"
+  "stroke": "#fbbf24"
+  "width": 2
+
+"b_tag_txt":
+  "kind": "text"
+  "value": "59..64  tag"
+  "font": "mono 17"
+  "fill": "#fef3c7"
+  "align": "center"
+
+# Dendritic wires + axon path (global coordinates)
+"wires":
+  "kind": "group"
+  > ["w"#0, "w"#1, "w"#2, "w"#3, "axon"]
+
+"w"#0:
+  "kind": "path"
+  "from": [200, 310]
+  "c1": [640, 310]
+  "c2": [760, 470]
+  "to": [1080, 500]
+  "stroke": "#334155"
+  "width": 5
+
+"w"#1:
+  "kind": "path"
+  "from": [200, 450]
+  "c1": [640, 450]
+  "c2": [780, 500]
+  "to": [1080, 515]
+  "stroke": "#334155"
+  "width": 5
+
+"w"#2:
+  "kind": "path"
+  "from": [200, 590]
+  "c1": [640, 590]
+  "c2": [780, 550]
+  "to": [1080, 535]
+  "stroke": "#334155"
+  "width": 5
+
+"w"#3:
+  "kind": "path"
+  "from": [200, 730]
+  "c1": [640, 730]
+  "c2": [760, 580]
+  "to": [1080, 550]
+  "stroke": "#334155"
+  "width": 5
+
+"axon":
+  "kind": "path"
+  "from": [1320, 525]
+  "c1": [1500, 525]
+  "c2": [1600, 525]
+  "to": [1740, 525]
+  "stroke": "#475569"
+  "width": 8
+
+# 4-lane slice of the 8x4-bit SWAR dendrite bank (dendrite ovf-reset vs credit sat-15)
+"dend_bank":
+  "kind": "group"
+  > ["lane"#0, "lane"#1, "lane"#2, "lane"#3]
+
+"lane"#0:
+  "kind": "group"
+  "at": [510, 310]
+  > ["l_bg"#0, "l_txt"#0]
+  >> "w"#0
+
+"l_bg"#0:
+  "kind": "rect"
+  "size": [300, 74]
+  "radius": 12
+  "fill": "#1e293b"
+  "stroke": "#34d399"
+  "width": 3
+
+"l_txt"#0:
+  "kind": "text"
+  "expr": "L0  d:{d0:d}  w:{w0:d}  c:{c0:d}"
+  "font": "mono bold 22"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"lane"#1:
+  "kind": "group"
+  "at": [510, 450]
+  > ["l_bg"#1, "l_txt"#1]
+  >> "w"#1
+
+"l_bg"#1:
+  "kind": "rect"
+  "size": [300, 74]
+  "radius": 12
+  "fill": "#1e293b"
+  "stroke": "#38bdf8"
+  "width": 3
+
+"l_txt"#1:
+  "kind": "text"
+  "expr": "L1  d:{d1:d}  w:{w1:d}  c:{c1:d}"
+  "font": "mono bold 22"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"lane"#2:
+  "kind": "group"
+  "at": [510, 590]
+  > ["l_bg"#2, "l_txt"#2]
+  >> "w"#2
+
+"l_bg"#2:
+  "kind": "rect"
+  "size": [300, 74]
+  "radius": 12
+  "fill": "#1e293b"
+  "stroke": "#475569"
+  "width": 2
+
+"l_txt"#2:
+  "kind": "text"
+  "value": "L2  d:0  w:5  c:0"
+  "font": "mono 21"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"lane"#3:
+  "kind": "group"
+  "at": [510, 730]
+  > ["l_bg"#3, "l_txt"#3]
+  >> "w"#3
+
+"l_bg"#3:
+  "kind": "rect"
+  "size": [300, 74]
+  "radius": 12
+  "fill": "#1e293b"
+  "stroke": "#fb7185"
+  "width": 2
+
+"l_txt"#3:
+  "kind": "text"
+  "value": "L3  inhib (veto)"
+  "font": "mono 21"
+  "fill": "#fda4af"
+  "align": "center"
+
+# Soma accumulation tank (soma: u16 vs soma_threshold: u16)
+"soma_group":
+  "kind": "group"
+  "at": [1200, 525]
+  > ["soma_shell", "soma_meter", "soma_val", "soma_sub", "delta_badge"]
+  >> "axon"
+
+"soma_shell":
+  "kind": "circle"
+  "r": 120
+  "fill": "#1e293b"
+  "stroke": "#38bdf8"
+  "width": 4
+
+"soma_meter":
+  "kind": "arc"
+  "r": 102
+  "start": -90
+  "sweep": 0
+  "stroke": "#38bdf8"
+  "width": 12
+  "bind_sweep": "clamp(soma / thr, 0, 1) * 360"
+
+"soma_val":
+  "kind": "text"
+  "at": [0, -10]
+  "expr": "{soma}/{thr}"
+  "font": "mono bold 34"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"soma_sub":
+  "kind": "text"
+  "at": [0, 34]
+  "expr": "trace:{ftrace:d}"
+  "font": "mono 20"
+  "fill": "#fbbf24"
+  "align": "center"
+
+"delta_badge":
+  "kind": "text"
+  "at": [-690, -276]
+  "value": "LTP: +1"
+  "font": "mono bold 22"
+  "fill": "#34d399"
+  "align": "center"
+  "alpha": 0
+
+# Discrete traveling signal pulses
+"pulses":
+  "kind": "group"
+  > ["p0", "p1", "p_axon"]
+
+"p0":
+  "kind": "circle"
+  "r": 14
+  "fill": "#34d399"
+  "alpha": 0
+
+"p1":
+  "kind": "circle"
+  "r": 14
+  "fill": "#38bdf8"
+  "alpha": 0
+
+"p_axon":
+  "kind": "circle"
+  "at": [1320, 525]
+  "r": 18
+  "fill": "#fbbf24"
+  "alpha": 0
+
+# Deterministic integer trace matching ChinnaSensoryMotor Pass 2 rules
+"trace":
+  "kind": "trace"
+  "data": """csv
+tick,inputs,d0,w0,c0,d1,w1,c1,dfired,soma,thr,fired,ftrace
+0,0b0001,0,6,0,0,8,0,0b0000,0,16,0,0
+1,0b0001,6,6,4,0,8,0,0b0000,0,16,0,0
+2,0b0011,12,6,8,8,8,4,0b0000,0,16,0,0
+3,0b0011,0,6,12,0,8,8,0b0011,16,16,1,15
+4,0b0000,0,7,11,0,9,7,0b0000,0,16,0,14
+5,0b0001,7,7,15,0,9,6,0b0000,0,16,0,13
+"""
+
+"timeline":
+  "kind": "timeline"
+  "body": """anim
+seq:
+  cue "inputs_arrive"
+  par:
+    at +0.0..+0.2  p0.alpha: 0 -> 1 @ step
+    travel p0 along w#0 during +0.0..+1.2 @ in_out
+    at +0.3..+0.5  p1.alpha: 0 -> 1 @ step
+    travel p1 along w#1 during +0.3..+1.5 @ in_out
+  cue "pass2_ticks"
+  bind trace tick 0..5 during +0.0..+5.0 @ step
+  cue "soma_fires_axon"
+  par:
+    at +0.0..+0.1  p_axon.alpha: 0 -> 1 @ step
+    travel p_axon along axon during +0.0..+1.0 @ out_cubic
+    at +0.0..+0.4  soma_shell.stroke: #38bdf8 -> #fbbf24 @ linear
+    at +0.0..+0.4  b_tag_rect.stroke: #fbbf24 -> #34d399 @ linear
+  cue "local_ltp_update"
+  par:
+    at +0.0..+0.4  delta_badge.alpha: 0 -> 1 @ out_cubic
+    at +0.0..+0.5  l_bg#0.stroke: #34d399 -> #fbbf24 @ linear
+"""

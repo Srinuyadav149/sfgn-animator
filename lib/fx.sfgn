@@ -1,0 +1,204 @@
+>:
+  "kind": "scene"
+  "title": "FX, Framing & Layout Primitives Library"
+  > ["stage_corners", "corner_card", "crosshair_reticle", "pulse_beacon", "progress_rail"]
+
+# Viewport corner brackets centered at (0, 0) for a 1920x1080 safe frame.
+"stage_corners":
+  "kind": "group"
+  > ["sc_tl_h", "sc_tl_v", "sc_tr_h", "sc_tr_v", "sc_bl_h", "sc_bl_v", "sc_br_h", "sc_br_v"]
+
+"sc_tl_h":
+  "kind": "line"
+  "from": [-916, -506]
+  "to": [-864, -506]
+  "stroke": "#38bdf8"
+  "width": 3
+
+"sc_tl_v":
+  "kind": "line"
+  "from": [-916, -506]
+  "to": [-916, -454]
+  "stroke": "#38bdf8"
+  "width": 3
+
+"sc_tr_h":
+  "kind": "line"
+  "from": [864, -506]
+  "to": [916, -506]
+  "stroke": "#38bdf8"
+  "width": 3
+
+"sc_tr_v":
+  "kind": "line"
+  "from": [916, -506]
+  "to": [916, -454]
+  "stroke": "#38bdf8"
+  "width": 3
+
+"sc_bl_h":
+  "kind": "line"
+  "from": [-916, 506]
+  "to": [-864, 506]
+  "stroke": "#38bdf8"
+  "width": 3
+
+"sc_bl_v":
+  "kind": "line"
+  "from": [-916, 454]
+  "to": [-916, 506]
+  "stroke": "#38bdf8"
+  "width": 3
+
+"sc_br_h":
+  "kind": "line"
+  "from": [864, 506]
+  "to": [916, 506]
+  "stroke": "#38bdf8"
+  "width": 3
+
+"sc_br_v":
+  "kind": "line"
+  "from": [916, 454]
+  "to": [916, 506]
+  "stroke": "#38bdf8"
+  "width": 3
+
+# Compact translucent panel card with top-left label and accent stripe.
+"corner_card":
+  "kind": "group"
+  > ["cc_bg", "cc_accent", "cc_title", "cc_value"]
+
+"cc_bg":
+  "kind": "rect"
+  "size": [210, 108]
+  "radius": 14
+  "fill": "#0d1628"
+  "stroke": "#1e3a5f"
+  "width": 2
+
+"cc_accent":
+  "kind": "rect"
+  "at": [-95, 0]
+  "size": [6, 64]
+  "radius": 3
+  "fill": "#38bdf8"
+
+"cc_title":
+  "kind": "text"
+  "at": [-74, -24]
+  "value": "METRIC"
+  "font": "mono 14"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"cc_value":
+  "kind": "text"
+  "at": [-74, 16]
+  "value": "00"
+  "font": "mono bold 34"
+  "fill": "#f8fafc"
+  "align": "left"
+
+# Precision targeting reticle with outer dashed ring and cardinal tick marks.
+"crosshair_reticle":
+  "kind": "group"
+  > ["cr_outer", "cr_inner", "cr_t", "cr_b", "cr_l", "cr_r", "cr_dot"]
+
+"cr_outer":
+  "kind": "circle"
+  "r": 292
+  "stroke": "#1e3a5f"
+  "width": 1.5
+  "dash": true
+
+"cr_inner":
+  "kind": "circle"
+  "r": 46
+  "stroke": "#334155"
+  "width": 1.5
+
+"cr_t":
+  "kind": "line"
+  "from": [0, -296]
+  "to": [0, -268]
+  "stroke": "#38bdf8"
+  "width": 2
+
+"cr_b":
+  "kind": "line"
+  "from": [0, 268]
+  "to": [0, 296]
+  "stroke": "#38bdf8"
+  "width": 2
+
+"cr_l":
+  "kind": "line"
+  "from": [-296, 0]
+  "to": [-268, 0]
+  "stroke": "#38bdf8"
+  "width": 2
+
+"cr_r":
+  "kind": "line"
+  "from": [268, 0]
+  "to": [296, 0]
+  "stroke": "#38bdf8"
+  "width": 2
+
+"cr_dot":
+  "kind": "circle"
+  "r": 4
+  "fill": "#38bdf8"
+
+# Layered pulsing beacon (animate pb_wave.r and pb_wave.alpha for ripples).
+"pulse_beacon":
+  "kind": "group"
+  > ["pb_wave", "pb_halo", "pb_core"]
+
+"pb_wave":
+  "kind": "circle"
+  "r": 12
+  "stroke": "#38bdf8"
+  "width": 2
+  "alpha": 0.0
+
+"pb_halo":
+  "kind": "circle"
+  "r": 11
+  "fill": "#38bdf8"
+  "alpha": 0.25
+
+"pb_core":
+  "kind": "circle"
+  "r": 5
+  "fill": "#e0f2fe"
+
+# Horizontal progress bar centered at (0, 0), width 920px.
+"progress_rail":
+  "kind": "group"
+  > ["pr_track", "pr_fill", "pr_thumb"]
+
+"pr_track":
+  "kind": "rect"
+  "at": [-460, 0]
+  "size": [920, 8]
+  "radius": 4
+  "anchor": "tl"
+  "fill": "#1e293b"
+
+"pr_fill":
+  "kind": "rect"
+  "at": [-460, 0]
+  "size": [12, 8]
+  "radius": 4
+  "anchor": "tl"
+  "fill": "#38bdf8"
+
+"pr_thumb":
+  "kind": "circle"
+  "at": [-454, 4]
+  "r": 8
+  "fill": "#e0f2fe"
+  "stroke": "#38bdf8"
+  "width": 3

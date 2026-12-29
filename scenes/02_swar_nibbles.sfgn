@@ -1,0 +1,243 @@
+>:
+  "kind": "scene"
+  "title": "4-Bit SWAR Guard-Bit Split"
+  "size": [1920, 1080]
+  "fps": 60
+  "bg": "#0b1120"
+  "duration": 7.0
+  > ["title", "subtitle", "packed_row", "even_row", "odd_row", "legend", "trace", "timeline"]
+
+"title":
+  "kind": "text"
+  "at": [960, 96]
+  "value": "8 × 4-Bit SWAR Addition Without Carry Bleed"
+  "font": "sans bold 46"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"subtitle":
+  "kind": "text"
+  "at": [960, 152]
+  "expr": "step {tick}:  mask = 0x{mask:08x}   ·   overflow_fired = 0b{ovf:04b}"
+  "font": "mono 26"
+  "fill": "#38bdf8"
+  "align": "center"
+
+"packed_row":
+  "kind": "group"
+  "at": [960, 320]
+  > ["packed_lbl", "nib"#0, "nib"#1, "nib"#2, "nib"#3]
+
+"packed_lbl":
+  "kind": "text"
+  "at": [0, -86]
+  "value": "Packed u32 Lanes (low 4 nibbles shown: +6 each active tick)"
+  "font": "mono 22"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"nib"#0:
+  "kind": "group"
+  "at": [-330, 0]
+  > ["nib_box"#0, "nib_val"#0, "nib_idx"#0]
+
+"nib_box"#0:
+  "kind": "rect"
+  "size": [190, 110]
+  "radius": 14
+  "fill": "#1e293b"
+  "stroke": "#38bdf8"
+  "width": 3
+
+"nib_val"#0:
+  "kind": "text"
+  "expr": "{n0:d}  ({n0:04b})"
+  "font": "mono bold 22"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"nib_idx"#0:
+  "kind": "text"
+  "at": [0, 82]
+  "value": "lane 0 (even)"
+  "font": "mono 18"
+  "fill": "#34d399"
+  "align": "center"
+
+"nib"#1:
+  "kind": "group"
+  "at": [-110, 0]
+  > ["nib_box"#1, "nib_val"#1, "nib_idx"#1]
+
+"nib_box"#1:
+  "kind": "rect"
+  "size": [190, 110]
+  "radius": 14
+  "fill": "#1e293b"
+  "stroke": "#fbbf24"
+  "width": 3
+
+"nib_val"#1:
+  "kind": "text"
+  "expr": "{n1:d}  ({n1:04b})"
+  "font": "mono bold 22"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"nib_idx"#1:
+  "kind": "text"
+  "at": [0, 82]
+  "value": "lane 1 (odd)"
+  "font": "mono 18"
+  "fill": "#fbbf24"
+  "align": "center"
+
+"nib"#2:
+  "kind": "group"
+  "at": [90, 0]
+  > ["nib_box"#2, "nib_val"#2, "nib_idx"#2]
+
+"nib_box"#2:
+  "kind": "rect"
+  "size": [190, 110]
+  "radius": 14
+  "fill": "#1e293b"
+  "stroke": "#38bdf8"
+  "width": 3
+
+"nib_val"#2:
+  "kind": "text"
+  "expr": "{n2:d}  ({n2:04b})"
+  "font": "mono bold 22"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"nib_idx"#2:
+  "kind": "text"
+  "at": [0, 82]
+  "value": "lane 2 (even)"
+  "font": "mono 18"
+  "fill": "#34d399"
+  "align": "center"
+
+"nib"#3:
+  "kind": "group"
+  "at": [330, 0]
+  > ["nib_box"#3, "nib_val"#3, "nib_idx"#3]
+
+"nib_box"#3:
+  "kind": "rect"
+  "size": [190, 110]
+  "radius": 14
+  "fill": "#1e293b"
+  "stroke": "#fbbf24"
+  "width": 3
+
+"nib_val"#3:
+  "kind": "text"
+  "expr": "{n3:d}  ({n3:04b})"
+  "font": "mono bold 22"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"nib_idx"#3:
+  "kind": "text"
+  "at": [0, 82]
+  "value": "lane 3 (odd)"
+  "font": "mono 18"
+  "fill": "#fbbf24"
+  "align": "center"
+
+"even_row":
+  "kind": "group"
+  "at": [620, 620]
+  "alpha": 0
+  > ["even_bg", "even_title", "even_bits"]
+
+"even_bg":
+  "kind": "rect"
+  "size": [600, 150]
+  "radius": 16
+  "fill": "#0f242c"
+  "stroke": "#34d399"
+  "width": 3
+
+"even_title":
+  "kind": "text"
+  "at": [0, -34]
+  "value": "EVEN: a & 0x0F0F_0F0F  (4 guard zeros per byte)"
+  "font": "mono bold 20"
+  "fill": "#34d399"
+  "align": "center"
+
+"even_bits":
+  "kind": "text"
+  "at": [0, 22]
+  "expr": "[0000 {n2:04b}]  [0000 {n0:04b}]"
+  "font": "mono bold 30"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"odd_row":
+  "kind": "group"
+  "at": [1300, 620]
+  "alpha": 0
+  > ["odd_bg", "odd_title", "odd_bits"]
+
+"odd_bg":
+  "kind": "rect"
+  "size": [600, 150]
+  "radius": 16
+  "fill": "#272112"
+  "stroke": "#fbbf24"
+  "width": 3
+
+"odd_title":
+  "kind": "text"
+  "at": [0, -34]
+  "value": "ODD: (a >> 4) & 0x0F0F_0F0F  (4 guard zeros)"
+  "font": "mono bold 20"
+  "fill": "#fbbf24"
+  "align": "center"
+
+"odd_bits":
+  "kind": "text"
+  "at": [0, 22]
+  "expr": "[0000 {n3:04b}]  [0000 {n1:04b}]"
+  "font": "mono bold 30"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"legend":
+  "kind": "text"
+  "at": [960, 860]
+  "value": "GUARD = 0x1010_1010 catches sum >= 16 → reset nibble to 0 and emit fired bit"
+  "font": "mono 24"
+  "fill": "#cbd5e1"
+  "align": "center"
+
+"trace":
+  "kind": "trace"
+  "data": """csv
+tick,mask,n0,n1,n2,n3,ovf
+0,0x0F0F0F0F,0,2,8,4,0b0000
+1,0x0F0F0F0F,6,8,14,4,0b0000
+2,0x0F0F0F0F,12,14,0,4,0b0100
+3,0x0F0F0F0F,0,0,6,10,0b0011
+4,0x0F0F0F0F,6,6,12,10,0b0000
+5,0x0F0F0F0F,12,12,0,0,0b1100
+"""
+
+"timeline":
+  "kind": "timeline"
+  "body": """anim
+seq:
+  cue "split_even_odd"
+  par:
+    at +0.0..+0.8  even_row.alpha: 0 -> 1 @ out_cubic
+    at +0.2..+1.0  odd_row.alpha: 0 -> 1 @ out_cubic
+  cue "swar_ticks"
+  bind trace tick 0..5 during +0.0..+5.0 @ step
+  cue "overflow_flash"
+  at +0.0..+0.4  nib_box#2.stroke: #38bdf8 -> #fb7185 @ linear
+"""

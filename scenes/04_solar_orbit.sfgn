@@ -1,0 +1,107 @@
+>:
+  "kind": "scene"
+  "title": "Orbital Mechanics Demo"
+  "size": [1920, 1080]
+  "fps": 60
+  "bg": "#080d1a"
+  "duration": 8.0
+  > ["title", "hud", "system", "timeline"]
+
+"title":
+  "kind": "text"
+  "at": [960, 88]
+  "value": "Nested Coordinate Orbits (Pure Core + Expr Adapter)"
+  "font": "sans bold 42"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"hud":
+  "kind": "text"
+  "at": [960, 980]
+  "expr": "t = {t:.2f}s   ·   earth angle = {(t * 0.9):.2f} rad   ·   mars angle = {(t * 0.52):.2f} rad"
+  "font": "mono 24"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"system":
+  "kind": "group"
+  "at": [960, 540]
+  > ["orbit_earth", "orbit_mars", "sun", "earth_grp", "mars_grp"]
+
+"orbit_earth":
+  "kind": "circle"
+  "r": 210
+  "stroke": "#1e3a5f"
+  "width": 2
+  "dash": true
+
+"orbit_mars":
+  "kind": "circle"
+  "r": 340
+  "stroke": "#3f2a2b"
+  "width": 2
+  "dash": true
+
+"sun":
+  "kind": "circle"
+  "r": 58
+  "fill": "#fbbf24"
+  "stroke": "#f59e0b"
+  "width": 6
+
+"earth_grp":
+  "kind": "group"
+  "at": [210, 0]
+  "bind_x": "cos(t * 0.9) * 210"
+  "bind_y": "sin(t * 0.9) * 210"
+  > ["earth_orbit_moon", "earth", "moon"]
+
+"earth_orbit_moon":
+  "kind": "circle"
+  "r": 48
+  "stroke": "#334155"
+  "width": 1.5
+
+"earth":
+  "kind": "circle"
+  "r": 22
+  "fill": "#38bdf8"
+
+"moon":
+  "kind": "circle"
+  "r": 7
+  "fill": "#cbd5e1"
+  "bind_x": "cos(t * 3.8) * 48"
+  "bind_y": "sin(t * 3.8) * 48"
+
+"mars_grp":
+  "kind": "group"
+  "at": [-340, 0]
+  "bind_x": "cos(t * 0.52 + 1.8) * 340"
+  "bind_y": "sin(t * 0.52 + 1.8) * 340"
+  > ["mars", "mars_lbl"]
+
+"mars":
+  "kind": "circle"
+  "r": 16
+  "fill": "#fb7185"
+
+"mars_lbl":
+  "kind": "text"
+  "at": [0, 32]
+  "value": "Mars"
+  "font": "mono 16"
+  "fill": "#fda4af"
+  "align": "center"
+
+"timeline":
+  "kind": "timeline"
+  "body": """anim
+seq:
+  cue "launch"
+  at +0.0..+1.0  sun.r: 50 -> 58 @ spring
+  pause 2.5
+  cue "quarter_orbit"
+  pause 2.5
+  cue "half_orbit"
+"""

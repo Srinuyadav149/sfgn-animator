@@ -1,0 +1,9 @@
+[package]
+name = "anim-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Domain-agnostic, deterministic SFGN-driven vector animator core"
+
+[dependencies]
+sfgn-core = { path = "../sfgn-core" }

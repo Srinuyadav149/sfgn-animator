@@ -1,0 +1,141 @@
+>:
+  "kind": "scene"
+  "title": "Reusable Charts & KPI Library"
+  > ["bar_slot", "kpi_tile", "spark_frame", "compare_split"]
+
+"bar_slot":
+  "kind": "group"
+  > ["rail", "bar", "lbl", "val"]
+
+"rail":
+  "kind": "rect"
+  "size": [68, 200]
+  "radius": 10
+  "fill": "#0f172a"
+  "stroke": "#334155"
+  "width": 2
+
+"bar":
+  "kind": "rect"
+  "at": [0, 44]
+  "size": [54, 108]
+  "radius": 8
+  "fill": "#34d399"
+
+"lbl":
+  "kind": "text"
+  "at": [0, 122]
+  "value": "S0"
+  "font": "mono 16"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"val":
+  "kind": "text"
+  "at": [0, -118]
+  "value": "54%"
+  "font": "mono bold 18"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"kpi_tile":
+  "kind": "group"
+  > ["bg", "label", "metric", "delta"]
+
+"bg":
+  "kind": "rect"
+  "size": [260, 118]
+  "radius": 14
+  "fill": "#111c30"
+  "stroke": "#334155"
+  "width": 2
+
+"label":
+  "kind": "text"
+  "at": [-106, -34]
+  "value": "METRIC"
+  "font": "mono 14"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"metric":
+  "kind": "text"
+  "at": [-106, 6]
+  "value": "64 B"
+  "font": "mono bold 34"
+  "fill": "#f8fafc"
+  "align": "left"
+
+"delta":
+  "kind": "text"
+  "at": [106, -34]
+  "value": "+0%"
+  "font": "mono bold 15"
+  "fill": "#34d399"
+  "align": "right"
+
+"spark_frame":
+  "kind": "group"
+  > ["frame_bg", "grid_mid", "curve", "title"]
+
+"frame_bg":
+  "kind": "rect"
+  "size": [380, 130]
+  "radius": 12
+  "fill": "#0f172a"
+  "stroke": "#334155"
+  "width": 2
+
+"grid_mid":
+  "kind": "line"
+  "from": [-172, 0]
+  "to": [172, 0]
+  "stroke": "#1e293b"
+  "width": 2
+  "dash": true
+
+"curve":
+  "kind": "path"
+  "from": [-168, 36]
+  "c1": [-70, -48]
+  "c2": [60, 50]
+  "to": [168, -34]
+  "stroke": "#38bdf8"
+  "width": 4
+  "draw": 1
+
+"title":
+  "kind": "text"
+  "at": [-170, -48]
+  "value": "SIGNAL"
+  "font": "mono 13"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"compare_split":
+  "kind": "group"
+  > ["divider", "left_hdr", "right_hdr"]
+
+"divider":
+  "kind": "line"
+  "from": [0, -170]
+  "to": [0, 170]
+  "stroke": "#334155"
+  "width": 2
+  "dash": true
+
+"left_hdr":
+  "kind": "text"
+  "at": [-200, -150]
+  "value": "BEFORE"
+  "font": "mono bold 20"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"right_hdr":
+  "kind": "text"
+  "at": [200, -150]
+  "value": "AFTER"
+  "font": "mono bold 20"
+  "fill": "#34d399"
+  "align": "center"

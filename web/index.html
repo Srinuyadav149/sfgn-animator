@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Domain-agnostic, deterministic 2D vector animation studio powered by SFGN and Rust/WebAssembly." />
+  <meta name="theme-color" content="#0a0d12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SFGN Studio" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>SFGN Animator Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-view="home" data-nav-open="false" data-explorer-open="true">
+  <!-- Boot overlay -->
+  <div id="boot-overlay" class="boot-overlay" aria-live="polite">
+    <div class="boot-card">
+      <div class="boot-brand">
+        <img src="icons/icon.svg" alt="" class="brand-mark" width="28" height="28" />
+        <span>SFGN Animator</span>
+      </div>
+      <div class="boot-spinner"></div>
+      <div id="boot-status" class="boot-status">Starting engine…</div>
+      <button id="boot-reset" class="btn btn-accent hidden" type="button">Reset Cache &amp; Reload</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var btn = document.getElementById("boot-reset");
+      var st = document.getElementById("boot-status");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          btn.disabled = true;
+          btn.textContent = "Clearing cache…";
+          var jobs = [];
+          if ("serviceWorker" in navigator) {
+            jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+              return Promise.all(rs.map(function (r) { return r.unregister(); }));
+            }));
+          }
+          if ("caches" in window) {
+            jobs.push(caches.keys().then(function (ks) {
+              return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+            }));
+          }
+          Promise.allSettled(jobs).finally(function () { location.reload(); });
+        });
+      }
+      setTimeout(function () {
+        var ov = document.getElementById("boot-overlay");
+        if (ov && !ov.classList.contains("fade-out")) {
+          if (st) st.textContent = "Still loading — cached assets may be out of date.";
+          if (btn) btn.classList.remove("hidden");
+        }
+      }, 6000);
+    })();
+  </script>
+
+  <!-- Hidden file inputs -->
+  <input id="audio-file-input" type="file" accept="audio/*" class="hidden" />
+  <input id="import-sfgn-input" type="file" accept=".sfgn,.txt,text/plain" class="hidden" />
+  <input id="import-lib-input" type="file" accept=".sfgn,.txt,text/plain" class="hidden" />
+
+  <!-- Top App Bar (Material 3 / Android style) -->
+  <header class="appbar">
+    <button id="btn-nav-toggle" class="icon-action" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+
+    <div class="appbar-heading">
+      <div class="appbar-title-row">
+        <h1 id="view-title" class="appbar-title">SFGN Animator</h1>
+        <span id="status-dot" class="dot ok" title="Ready"></span>
+      </div>
+      <div id="view-subtitle" class="appbar-subtitle">No project open</div>
+    </div>
+
+    <div class="appbar-actions">
+      <button id="btn-run" class="icon-action hidden" title="Compile scene" aria-label="Compile scene">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
+
+      <span id="status-pill" class="status ok desktop-only">Ready</span>
+
+      <button id="btn-export-toggle" class="icon-action desktop-only hidden" title="Quick export" aria-label="Quick export">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+        </svg>
+      </button>
+
+      <button id="btn-primary-switch" class="btn-pill hidden" title="Toggle Preview / Editor">
+        <svg id="primary-switch-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="7 4 20 12 7 20 7 4"/>
+        </svg>
+        <span id="primary-switch-label">Preview</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Quick export popover (desktop shortcut) -->
+  <div id="export-popover" class="export-popover hidden" role="dialog" aria-label="Quick Export">
+    <div class="pop-title">Export Scene</div>
+    <div class="pop-grid">
+      <button class="btn js-export-png">PNG Frame</button>
+      <button class="btn js-export-cues">Cues JSON</button>
+      <button class="btn btn-accent js-export-zip">Frames ZIP</button>
+      <button class="btn js-export-webm">WebM Clip</button>
+    </div>
+    <div id="export-pop-progress" class="export-progress hidden">
+      <div class="prog-bar"><div id="prog-fill-pop" class="prog-fill"></div></div>
+      <div class="pop-row">
+        <span id="prog-text-pop" class="pop-meta">0 / 0</span>
+        <button class="btn js-export-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App body: Navigation drawer + main content -->
+  <div class="app-body">
+    <div id="nav-scrim" class="nav-scrim" aria-hidden="true"></div>
+
+    <aside id="nav-drawer" class="nav-drawer" aria-label="App navigation">
+      <div class="drawer-header">
+        <img src="icons/icon.svg" alt="SFGN Studio" class="brand-mark" width="32" height="32" />
+        <div class="drawer-brand-text">
+          <div class="drawer-brand-name">SFGN Studio</div>
+          <div class="drawer-brand-meta">
+            <span id="backend-badge" class="badge">…</span>
+          </div>
+        </div>
+        <button id="btn-nav-close" class="icon-action mobile-only" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="drawer-scroll">
+        <div class="drawer-section-label">Workspace</div>
+        <button class="drawer-item" data-view="projects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+          <span>Projects</span>
+          <span id="drawer-proj-count" class="drawer-pill-meta">0</span>
+        </button>
+        <button class="drawer-item" data-view="libraries">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="16" rx="1"/><rect x="11" y="4" width="5" height="16" rx="1"/><path d="M18.5 4.5 21 19l-3 .5L15.5 5z"/></svg>
+          <span>Libraries</span>
+          <span id="drawer-lib-count" class="drawer-pill-meta">0</span>
+        </button>
+        <button class="drawer-item" data-view="graph">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 7.2 15.5 10.8M8.5 16.8l7-3.6"/></svg>
+          <span>Graph &amp; Outline</span>
+        </button>
+
+        <div class="drawer-divider"></div>
+        <div class="drawer-section-label">System</div>
+        <button class="drawer-item" data-view="docs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Documentation</span>
+        </button>
+        <button class="drawer-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="drawer-footer">
+        <button id="btn-install" class="btn btn-accent hidden" style="width:100%">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span>Install App</span>
+        </button>
+        <div id="drawer-status-text" class="drawer-status ok">Ready</div>
+      </div>
+    </aside>
+
+    <!-- Main workspace container -->
+    <main class="app-main">
+      <!-- Blank welcome workspace shown on initial load -->
+      <section id="view-home" class="page-view home-view">
+        <div class="home-empty">
+          <img src="icons/icon.svg" alt="" width="44" height="44" class="brand-mark" />
+          <h2 class="home-title">SFGN Animator</h2>
+          <p class="home-desc">Open a project or library to start editing.</p>
+          <div class="home-actions">
+            <button id="btn-home-projects" class="btn btn-accent">Projects</button>
+            <button id="btn-home-libraries" class="btn">Libraries</button>
+            <button id="btn-home-new" class="btn">New Project</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Studio split wrapper (active on editor + preview views) -->
+      <section id="studio-shell" class="studio-shell">
+        <aside id="project-explorer" class="project-explorer" aria-label="Project Explorer">
+          <div class="explorer-head">
+            <span>Explorer</span>
+            <button id="btn-explorer-close" class="btn btn-ghost mobile-only" aria-label="Close explorer">Close</button>
+          </div>
+          <div id="explorer-back-wrap" class="explorer-back-wrap hidden">
+            <button id="btn-explorer-back" class="explorer-back-btn" type="button">← Back</button>
+          </div>
+          <div class="explorer-body">
+            <div class="explorer-group-label">Open File</div>
+            <div id="explorer-active-file"></div>
+            <div class="explorer-group-label">Linked Files</div>
+            <div id="explorer-linked-list"></div>
+          </div>
+        </aside>
+
+        <div class="editor-pane">
+          <div class="pane-header">
+            <div class="pane-header-left">
+              <button id="btn-explorer-toggle" class="btn btn-ghost" title="Toggle Project Explorer" aria-label="Toggle Project Explorer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+                <span>Files</span>
+              </button>
+              <span id="editor-file-label" class="pane-header-title">scene.sfgn</span>
+            </div>
+            <div class="pane-header-actions">
+              <span id="node-count" class="pane-meta desktop-only">0 nodes</span>
+              <button id="btn-fold-toggle" class="btn btn-ghost" title="Fold or unfold all nodes">Fold</button>
+              <button id="btn-convert-lib" class="btn btn-ghost hidden" title="Convert active project into a reusable library">To Lib</button>
+              <button id="btn-save-desktop" class="btn btn-ghost" title="Download current .sfgn file">Save</button>
+            </div>
+          </div>
+
+          <div id="tab-source" class="editor-wrap">
+            <div id="line-numbers" class="line-numbers" aria-hidden="true">1</div>
+            <div id="fold-gutter" class="fold-gutter" aria-label="Code folding"></div>
+            <div class="code-stack">
+              <pre id="highlight-layer" class="highlight-layer" aria-hidden="true"><code id="highlight-code"></code></pre>
+              <textarea id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="SFGN animation editor"></textarea>
+            </div>
+          </div>
+
+          <div id="intel-hint" class="intel-hint hidden" aria-live="polite">
+            <div id="intel-hint-text" class="intel-hint-text"></div>
+            <button id="btn-goto-def" class="btn btn-ghost intel-def-btn hidden" title="Go to definition (F12)">Def</button>
+          </div>
+
+          <div id="editor-footer" class="editor-footer desktop-only">
+            <span id="cursor-pos">Ln 1, Col 1</span>
+            <span id="intel-mode-label">SFGN v1.0 · Ctrl+Space · F12</span>
+          </div>
+
+          <div id="diag-panel" class="diag-panel hidden">
+            <div class="diag-header">Diagnostics</div>
+            <ul id="diag-list"></ul>
+          </div>
+        </div>
+
+        <div id="pane-resizer" class="pane-resizer desktop-only" role="separator" aria-orientation="vertical" aria-label="Resize editor pane"></div>
+
+        <div class="preview-column">
+          <div class="preview-stage">
+            <div id="canvas-frame" class="canvas-frame">
+              <canvas id="preview-canvas"></canvas>
+              <canvas id="preview-canvas-gpu" class="hidden"></canvas>
+              <canvas id="preview-text-overlay" class="overlay-canvas hidden"></canvas>
+              <div id="scene-loading" class="scene-loading hidden" aria-live="polite">
+                <div class="mini-spinner"></div>
+                <span id="scene-loading-text">Loading…</span>
+              </div>
+              <div id="safe-guides" class="safe-guides hidden">
+                <div class="guide-action"></div>
+                <div class="guide-title"></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="timeline-bar">
+            <div class="scrubber-wrap">
+              <div id="cue-track" class="cue-track"></div>
+              <div class="scrub-lane">
+                <div class="scrub-rail"><div id="scrub-progress" class="scrub-progress"></div></div>
+                <canvas id="waveform-canvas" class="waveform-canvas"></canvas>
+                <div id="scrub-thumb" class="scrub-thumb"></div>
+                <input id="scrubber" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline scrubber" />
+              </div>
+            </div>
+
+            <div class="transport-row">
+              <div class="transport">
+                <button id="btn-replay" class="icon-btn" title="Replay from start" aria-label="Replay">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+                <button id="btn-restart" class="icon-btn" title="Restart (Home)" aria-label="Restart">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6v12"/><path d="M19 6l-9 6 9 6V6z"/></svg>
+                </button>
+                <button id="btn-prev" class="icon-btn" title="Previous frame (←)" aria-label="Previous frame">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button id="btn-play" class="icon-btn play" title="Play / Pause (Space)" aria-label="Play or pause"></button>
+                <button id="btn-next" class="icon-btn" title="Next frame (→)" aria-label="Next frame">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button id="btn-guides-inline" class="icon-btn desktop-only" title="Toggle safe zone guides" aria-label="Toggle safe guides">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1" stroke-dasharray="2 2"/></svg>
+                </button>
+              </div>
+              <div id="time-readout" class="time-readout">0.00s · F0</div>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- Projects Manager view -->
+      <section id="view-projects" class="page-view">
+        <div class="page-inner">
+          <div class="page-toolbar">
+            <div class="filter-pills" role="tablist" aria-label="Filter projects">
+              <button class="doc-pill active" data-proj-filter="all">All</button>
+              <button class="doc-pill" data-proj-filter="local">Local</button>
+              <button class="doc-pill" data-proj-filter="starter">Starter</button>
+            </div>
+            <div class="page-toolbar-actions">
+              <button id="btn-import-sfgn" class="btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                <span>Import</span>
+              </button>
+              <button id="btn-new-proj" class="btn btn-accent desktop-only">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>New Project</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="projects-list" class="projects-grid"></div>
+        </div>
+
+        <button id="fab-new-project" class="fab" title="Create new project" aria-label="Create new project">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </section>
+
+      <!-- Libraries Manager view -->
+      <section id="view-libraries" class="page-view">
+        <div class="page-inner">
+          <div class="storage-banner">
+            <div class="storage-banner-text">
+              <div class="storage-banner-label">Workspace Storage</div>
+              <div id="lib-storage-desc" class="storage-banner-desc">Private App Folder (OPFS)</div>
+            </div>
+            <div class="storage-banner-actions">
+              <button id="btn-lib-connect-folder" class="btn">Connect Folder…</button>
+              <button id="btn-lib-disconnect-folder" class="btn hidden">Disconnect</button>
+            </div>
+          </div>
+
+          <div class="page-toolbar">
+            <div class="filter-pills" role="tablist" aria-label="Filter libraries">
+              <button class="doc-pill active" data-lib-filter="all">All</button>
+              <button class="doc-pill" data-lib-filter="local">Local</button>
+              <button class="doc-pill" data-lib-filter="builtin">Built-in</button>
+            </div>
+            <div class="page-toolbar-actions">
+              <button id="btn-import-lib" class="btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                <span>Import</span>
+              </button>
+              <button id="btn-new-lib" class="btn btn-accent desktop-only">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>New Library</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="lib-hint">Local libraries and local projects automatically resolve as external portals (e.g. <code>&lt;"lib/my_ui.sfgn"&gt;"badge"</code> or <code>&lt;"my_scene.sfgn"&gt;"dot"</code>).</p>
+
+          <div id="libraries-list" class="projects-grid"></div>
+        </div>
+
+        <button id="fab-new-lib" class="fab" title="Create new library" aria-label="Create new library">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </section>
+
+      <!-- Graph & Outline view -->
+      <section id="view-graph" class="page-view">
+        <div class="page-inner">
+          <div id="scene-stats" class="scene-stats">
+            <div class="stat-cell"><div class="stat-label">Canvas</div><div id="stat-size" class="stat-val">—</div></div>
+            <div class="stat-cell"><div class="stat-label">FPS</div><div id="stat-fps" class="stat-val">—</div></div>
+            <div class="stat-cell"><div class="stat-label">Duration</div><div id="stat-dur" class="stat-val">—</div></div>
+            <div class="stat-cell"><div class="stat-label">Nodes</div><div id="stat-nodes" class="stat-val">—</div></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <span>Timeline Cues</span>
+              <span id="cue-count" class="pane-meta">0 cues</span>
+            </div>
+            <div id="cue-chips" class="cue-chips"></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <span>Outline</span>
+              <span id="symbol-count" class="pane-meta">0 symbols</span>
+            </div>
+            <div id="symbol-chips" class="cue-chips"></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <span>Mermaid Topology</span>
+              <button id="btn-copy-mermaid" class="btn btn-ghost">Copy</button>
+            </div>
+            <pre id="mermaid-out"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Documentation view (rustdoc-style module & item explorer) -->
+      <section id="view-docs" class="page-view">
+        <div id="docs-layout" class="docs-layout" data-docs-nav="open">
+          <aside id="docs-sidebar" class="docs-sidebar" aria-label="Documentation index">
+            <div class="docs-crate-head">
+              <div>
+                <div class="docs-crate-name">sfgn_animator</div>
+                <div class="docs-crate-ver">Reference · v1.0</div>
+              </div>
+              <button id="btn-docs-close" class="btn btn-ghost mobile-only" type="button">Close</button>
+            </div>
+            <div class="docs-search-wrap">
+              <input id="docs-search" class="docs-search" type="search" placeholder="Search modules &amp; items… (/)" aria-label="Search documentation" />
+            </div>
+            <nav id="docs-tree" class="docs-tree"></nav>
+          </aside>
+
+          <div id="docs-reader" class="docs-reader">
+            <div class="docs-reader-top">
+              <button id="btn-docs-index" class="btn btn-ghost mobile-only" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
+                <span>Index</span>
+              </button>
+              <nav id="docs-breadcrumb" class="docs-breadcrumb" aria-label="Breadcrumb"></nav>
+            </div>
+            <article id="docs-body" class="docs-article"></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings & Configuration view -->
+      <section id="view-settings" class="page-view">
+        <div class="page-inner settings-inner">
+          <div class="settings-group">
+            <div class="settings-group-title">Canvas &amp; Format</div>
+            <div class="settings-card">
+              <div class="settings-row">
+                <div class="settings-text">
+                  <div class="settings-label">Output Resolution</div>
+                  <div class="settings-desc">Override scene default dimensions and frame rate</div>
+                </div>
+                <select id="format-select" aria-label="Output resolution">
+                  <option value="scene">Scene Default</option>
+                  <option value="1920x1080x60">1080p · 60fps</option>
+                  <option value="1280x720x30">720p · 30fps</option>
+                  <option value="1080x1920x60">Shorts 9:16</option>
+                </select>
+              </div>
+              <label class="settings-row settings-row-tap">
+                <div class="settings-text">
+                  <div class="settings-label">Safe Zone Guides</div>
+                  <div class="settings-desc">Show action (5%) and title (10%) framing overlays</div>
+                </div>
+                <span class="switch">
+                  <input id="chk-guides" type="checkbox" />
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Playback</div>
+            <div class="settings-card">
+              <label class="settings-row settings-row-tap">
+                <div class="settings-text">
+                  <div class="settings-label">Loop Animation</div>
+                  <div class="settings-desc">Restart automatically at the end of the timeline</div>
+                </div>
+                <span class="switch">
+                  <input id="chk-loop" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+              <label class="settings-row settings-row-tap">
+                <div class="settings-text">
+                  <div class="settings-label">Auto-play on Preview</div>
+                  <div class="settings-desc">Resume playback when tapping Preview</div>
+                </div>
+                <span class="switch">
+                  <input id="chk-autoplay" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+              <div class="settings-row">
+                <div class="settings-text">
+                  <div class="settings-label">Playback Speed</div>
+                  <div class="settings-desc">Slow down to inspect easing and keyframes</div>
+                </div>
+                <select id="speed-select" aria-label="Playback speed">
+                  <option value="0.25">0.25×</option>
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Renderer &amp; Engine</div>
+            <div class="settings-card">
+              <div class="settings-row">
+                <div class="settings-text">
+                  <div class="settings-label">Graphics Backend</div>
+                  <div class="settings-desc">Canvas 2D works everywhere; WebGPU SDF is opt-in</div>
+                </div>
+                <select id="renderer-select" aria-label="Renderer backend">
+                  <option value="canvas2d">Canvas 2D</option>
+                  <option value="webgpu">WebGPU (SDF)</option>
+                </select>
+              </div>
+              <div class="settings-row">
+                <div class="settings-text">
+                  <div class="settings-label">Runtime</div>
+                  <div id="settings-runtime-desc" class="settings-desc">Detecting engine…</div>
+                </div>
+                <span id="settings-backend-badge" class="badge">…</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Animation Editor</div>
+            <div class="settings-card">
+              <div class="settings-row">
+                <div class="settings-text">
+                  <div class="settings-label">Font Size</div>
+                  <div class="settings-desc">Adjust monospace size for comfortable mobile editing</div>
+                </div>
+                <select id="editor-font-select" aria-label="Editor font size">
+                  <option value="12">12 px</option>
+                  <option value="12.5" selected>12.5 px</option>
+                  <option value="14">14 px</option>
+                  <option value="15.5">15.5 px</option>
+                </select>
+              </div>
+              <label class="settings-row settings-row-tap">
+                <div class="settings-text">
+                  <div class="settings-label">Live Compile</div>
+                  <div class="settings-desc">Recompile automatically while typing</div>
+                </div>
+                <span class="switch">
+                  <input id="chk-live-compile" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+              <label class="settings-row settings-row-tap">
+                <div class="settings-text">
+                  <div class="settings-label">Autocomplete Chips</div>
+                  <div class="settings-desc">Show suggestion strip above keyboard as you type</div>
+                </div>
+                <span class="switch">
+                  <input id="chk-autosuggest" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Audio Sync</div>
+            <div class="settings-card">
+              <div class="settings-row">
+                <div class="settings-text">
+                  <div class="settings-label">Reference Track</div>
+                  <div id="audio-status" class="settings-desc">No audio loaded</div>
+                </div>
+                <div class="settings-btn-row">
+                  <button id="btn-audio-load" class="btn">Load…</button>
+                  <button id="btn-audio-clear" class="btn hidden">Clear</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Export</div>
+            <div class="settings-card">
+              <div class="settings-export-grid">
+                <button class="btn js-export-png">PNG Frame</button>
+                <button class="btn js-export-cues">Cues JSON</button>
+                <button class="btn btn-accent js-export-zip">Frames ZIP</button>
+                <button class="btn js-export-webm">WebM Clip</button>
+              </div>
+              <div id="export-progress" class="export-progress settings-progress hidden">
+                <div class="prog-bar"><div id="prog-fill" class="prog-fill"></div></div>
+                <div class="pop-row">
+                  <span id="prog-text" class="pop-meta">0 / 0</span>
+                  <button class="btn js-export-cancel">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">App Data</div>
+            <div class="settings-card">
+              <div class="settings-row">
+                <div class="settings-text">
+                  <div class="settings-label">SFGN Animator Studio</div>
+                  <div class="settings-desc">Local-first PWA · v1.0</div>
+                </div>
+                <button id="btn-settings-install" class="btn btn-accent hidden">Install</button>
+              </div>
+              <div class="settings-row">
+                <div class="settings-text">
+                  <div class="settings-label">Local Storage Folder</div>
+                  <div id="settings-storage-desc" class="settings-desc">Private App Folder (OPFS)</div>
+                </div>
+                <div class="settings-btn-row">
+                  <button id="btn-connect-folder" class="btn">Connect…</button>
+                  <button id="btn-disconnect-folder" class="btn hidden">Disconnect</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-text">
+                  <div class="settings-label">Download Current Scene</div>
+                  <div class="settings-desc">Save the active `.sfgn` file to your device</div>
+                </div>
+                <button id="btn-download-sfgn" class="btn">Save .sfgn</button>
+              </div>
+              <div class="settings-row">
+                <div class="settings-text">
+                  <div class="settings-label">Clear Local Projects</div>
+                  <div class="settings-desc">Remove browser-saved projects (starter scenes stay intact)</div>
+                </div>
+                <button id="btn-clear-local" class="btn btn-danger">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating cursor-anchored autocomplete popup (stays clear of virtual keyboard via visualViewport) -->
+  <div id="intel-suggest" class="intel-suggest hidden" role="listbox" aria-label="Suggestions"></div>
+
+  <!-- Subtle toast notification (Android Snackbar style) -->
+  <div id="snackbar" class="snackbar hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+>:
+  "kind": "scene"
+  "title": "Reusable UI Component Library"
+  > ["pill_badge", "meter_ring", "callout_card"]
+
+"pill_badge":
+  "kind": "group"
+  > ["bg", "lbl"]
+
+"bg":
+  "kind": "rect"
+  "size": [220, 74]
+  "radius": 37
+  "fill": "#1e293b"
+  "stroke": "#38bdf8"
+  "width": 3
+
+"lbl":
+  "kind": "text"
+  "value": "ITEM"
+  "font": "mono bold 24"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"meter_ring":
+  "kind": "group"
+  > ["track", "progress", "readout"]
+
+"track":
+  "kind": "circle"
+  "r": 100
+  "fill": "#0f172a"
+  "stroke": "#334155"
+  "width": 12
+
+"progress":
+  "kind": "arc"
+  "r": 100
+  "start": -90
+  "sweep": 90
+  "stroke": "#34d399"
+  "width": 12
+
+"readout":
+  "kind": "text"
+  "value": "25%"
+  "font": "mono bold 34"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"callout_card":
+  "kind": "group"
+  > ["card_bg", "accent_bar", "heading"]
+
+"card_bg":
+  "kind": "rect"
+  "size": [420, 120]
+  "radius": 16
+  "fill": "#111c30"
+  "stroke": "#475569"
+  "width": 2
+
+"accent_bar":
+  "kind": "rect"
+  "at": [-194, 0]
+  "size": [10, 76]
+  "radius": 5
+  "fill": "#fbbf24"
+
+"heading":
+  "kind": "text"
+  "at": [10, 0]
+  "value": "Reusable Card"
+  "font": "sans bold 28"
+  "fill": "#e2e8f0"
+  "align": "center"

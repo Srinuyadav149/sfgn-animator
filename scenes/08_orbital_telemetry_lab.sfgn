@@ -1,0 +1,1116 @@
+>:
+  "kind": "scene"
+  "title": "Orbital Telemetry & Signal Lab"
+  "size": [1920, 1080]
+  "fps": 60
+  "bg": "#050a14"
+  "duration": 16.0
+  > ["telemetry", "frame_brackets", "header_grp", "panel_radar", "panel_gauges", "panel_core", "panel_flow", "panel_scope", "panel_matrix", "footer_grp", "timeline"]
+
+# Deterministic CSV signal table driving readouts, LEDs, and harmonic bars.
+"telemetry":
+  "kind": "data"
+  "body": """csv
+step,mask,energy,freq,snr,phase_name
+0,0x00,22,1.2,18,BOOT
+1,0x01,30,1.6,21,BOOT
+2,0x03,38,2.0,24,INIT
+3,0x07,46,2.4,27,LOCK
+4,0x0F,54,2.8,31,LOCK
+5,0x1F,62,3.2,34,SYNC
+6,0x33,66,3.5,36,SYNC
+7,0x55,70,3.8,38,STREAM
+8,0x77,78,4.1,41,STREAM
+9,0xAA,84,4.4,43,SURGE
+10,0xCC,90,4.8,45,BURST
+11,0xF0,96,5.2,47,BURST
+12,0xFF,98,5.6,49,PEAK
+13,0xE7,88,4.6,46,SETTLE
+14,0x3C,76,3.4,44,HOLD
+15,0xFF,72,2.8,48,SYNC_OK
+"""
+
+# ---------------------------------------------------------------------------
+# Outer viewport frame & header
+# ---------------------------------------------------------------------------
+"frame_brackets":
+  "kind": "group"
+  "at": [960, 540]
+  > <"lib/fx.sfgn">"stage_corners"
+
+"header_grp":
+  "kind": "group"
+  > ["sys_pill", "title_txt", "sub_txt", "clock_txt"]
+
+"sys_pill":
+  "kind": "group"
+  "at": [140, 72]
+  > <"lib/instruments.sfgn">"status_pill"
+
+"title_txt":
+  "kind": "text"
+  "at": [960, 56]
+  "value": "ORBITAL TELEMETRY & SIGNAL LAB"
+  "font": "sans bold 34"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"sub_txt":
+  "kind": "text"
+  "at": [960, 92]
+  "value": "4 Reusable Libraries  ·  Nested Transforms  ·  Cubic Bezier Routing  ·  Bitwise Expressions"
+  "font": "mono 15"
+  "fill": "#64748b"
+  "align": "center"
+
+"clock_txt":
+  "kind": "text"
+  "at": [1860, 72]
+  "expr": "T+{t:.2f}s  ·  F{floor(t * 60):03d}/960"
+  "font": "mono bold 18"
+  "fill": "#38bdf8"
+  "align": "right"
+
+# ---------------------------------------------------------------------------
+# Left Column Top: Sector Radar with Pulsing Blips
+# ---------------------------------------------------------------------------
+"panel_radar":
+  "kind": "group"
+  > ["pr_bg", "pr_hdr", "pr_az", "radar", "radar_blips", "pr_foot"]
+
+"pr_bg":
+  "kind": "rect"
+  "at": [298, 336]
+  "size": [484, 416]
+  "radius": 16
+  "fill": "#0a1222"
+  "stroke": "#1b2e4b"
+  "width": 2
+
+"pr_hdr":
+  "kind": "text"
+  "at": [80, 158]
+  "value": "SECTOR RADAR"
+  "font": "mono bold 14"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"pr_az":
+  "kind": "text"
+  "at": [516, 158]
+  "expr": "AZ {(t * 90) % 360:.0f}°"
+  "font": "mono bold 14"
+  "fill": "#34d399"
+  "align": "right"
+
+"radar":
+  "kind": "group"
+  "at": [298, 344]
+  > <"lib/kinematics.sfgn">"radar_sweep"
+
+"radar_blips":
+  "kind": "group"
+  "at": [298, 344]
+  > ["blip_1", "blip_2", "blip_3"]
+
+"blip_1":
+  "kind": "group"
+  "at": [62, -52]
+  > <"lib/fx.sfgn">"pulse_beacon"
+
+"blip_2":
+  "kind": "group"
+  "at": [-74, 32]
+  > <"lib/fx.sfgn">"pulse_beacon"
+
+"blip_3":
+  "kind": "group"
+  "at": [26, 86]
+  > <"lib/fx.sfgn">"pulse_beacon"
+
+"pr_foot":
+  "kind": "text"
+  "at": [298, 514]
+  "value": "3 ACTIVE ECHOES  ·  RANGE 140 KM"
+  "font": "mono 12"
+  "fill": "#64748b"
+  "align": "center"
+
+# ---------------------------------------------------------------------------
+# Left Column Bottom: Analog Gauges & Live 8-Bit LED Register
+# ---------------------------------------------------------------------------
+"panel_gauges":
+  "kind": "group"
+  > ["pg_bg", "pg_hdr", "gauge_vel", "gauge_pwr", "pg_div", "led_hi", "led_lo", "bit_pips", "pg_hi_lbl", "pg_lo_lbl"]
+
+"pg_bg":
+  "kind": "rect"
+  "at": [298, 748]
+  "size": [484, 376]
+  "radius": 16
+  "fill": "#0a1222"
+  "stroke": "#1b2e4b"
+  "width": 2
+
+"pg_hdr":
+  "kind": "text"
+  "at": [80, 590]
+  "value": "ANALOG & BIT REGISTER"
+  "font": "mono bold 14"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"gauge_vel":
+  "kind": "group"
+  "at": [186, 704]
+  > <"lib/instruments.sfgn">"dial_gauge"
+
+"gauge_pwr":
+  "kind": "group"
+  "at": [410, 704]
+  > <"lib/instruments.sfgn">"dial_gauge"
+
+"pg_div":
+  "kind": "line"
+  "from": [82, 804]
+  "to": [514, 804]
+  "stroke": "#16263f"
+  "width": 1.5
+
+"led_hi":
+  "kind": "group"
+  "at": [190, 860]
+  > <"lib/instruments.sfgn">"led_strip_4"
+
+"led_lo":
+  "kind": "group"
+  "at": [406, 860]
+  > <"lib/instruments.sfgn">"led_strip_4"
+
+# Live bitwise glow overlay bound directly to CSV signal `mask` via bit(mask, i).
+"bit_pips":
+  "kind": "group"
+  > ["bp_7", "bp_6", "bp_5", "bp_4", "bp_3", "bp_2", "bp_1", "bp_0"]
+
+"bp_7":
+  "kind": "circle"
+  "at": [127, 860]
+  "r": 11
+  "fill": "#e0f2fe"
+  "bind_alpha": "bit(mask, 7) * 0.88"
+
+"bp_6":
+  "kind": "circle"
+  "at": [169, 860]
+  "r": 11
+  "fill": "#d1fae5"
+  "bind_alpha": "bit(mask, 6) * 0.88"
+
+"bp_5":
+  "kind": "circle"
+  "at": [211, 860]
+  "r": 11
+  "fill": "#fef3c7"
+  "bind_alpha": "bit(mask, 5) * 0.88"
+
+"bp_4":
+  "kind": "circle"
+  "at": [253, 860]
+  "r": 11
+  "fill": "#ffe4e6"
+  "bind_alpha": "bit(mask, 4) * 0.88"
+
+"bp_3":
+  "kind": "circle"
+  "at": [343, 860]
+  "r": 11
+  "fill": "#e0f2fe"
+  "bind_alpha": "bit(mask, 3) * 0.88"
+
+"bp_2":
+  "kind": "circle"
+  "at": [385, 860]
+  "r": 11
+  "fill": "#d1fae5"
+  "bind_alpha": "bit(mask, 2) * 0.88"
+
+"bp_1":
+  "kind": "circle"
+  "at": [427, 860]
+  "r": 11
+  "fill": "#fef3c7"
+  "bind_alpha": "bit(mask, 1) * 0.88"
+
+"bp_0":
+  "kind": "circle"
+  "at": [469, 860]
+  "r": 11
+  "fill": "#ffe4e6"
+  "bind_alpha": "bit(mask, 0) * 0.88"
+
+"pg_hi_lbl":
+  "kind": "text"
+  "at": [190, 904]
+  "expr": "HI 0x{shr(mask, 4):x} ({shr(mask, 4):04b})"
+  "font": "mono 12"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"pg_lo_lbl":
+  "kind": "text"
+  "at": [406, 904]
+  "expr": "LO 0x{and(mask, 15):x} ({and(mask, 15):04b})"
+  "font": "mono 12"
+  "fill": "#94a3b8"
+  "align": "center"
+
+# ---------------------------------------------------------------------------
+# Center Hero Stage: Nested Orbits, Gimbal, HUD Rings & Curved Uplinks
+# ---------------------------------------------------------------------------
+"panel_core":
+  "kind": "group"
+  > ["pc_bg", "pc_hdr", "pc_ang", "hero_rig", "pc_foot"]
+
+"pc_bg":
+  "kind": "rect"
+  "at": [960, 434]
+  "size": [784, 612]
+  "radius": 18
+  "fill": "#070e1c"
+  "stroke": "#1b2e4b"
+  "width": 2
+
+"pc_hdr":
+  "kind": "text"
+  "at": [592, 158]
+  "value": "ORBITAL CORE & 3-LEVEL KINEMATICS"
+  "font": "mono bold 14"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"pc_ang":
+  "kind": "text"
+  "at": [1328, 158]
+  "expr": "θ={(t * 0.95) - floor((t * 0.95) / 6.28318) * 6.28318:.2f} rad"
+  "font": "mono bold 14"
+  "fill": "#38bdf8"
+  "align": "right"
+
+"hero_rig":
+  "kind": "group"
+  "at": [960, 436]
+  > ["reticle", "orb_track_1", "orb_track_2", "orb_track_3", "hud_rings", "uplink_tl", "uplink_tr", "uplink_l_bm", "uplink_r_bm", "junc_tl", "junc_tr", "junc_bm", "pk_u1", "pk_u2", "pk_u3", "pk_u4", "gimbal", "core_pulse", "sat_alpha_grp", "sat_beta_grp", "sat_gamma_grp"]
+
+"reticle":
+  "kind": "group"
+  "scale": 0.90
+  > <"lib/fx.sfgn">"crosshair_reticle"
+
+"orb_track_1":
+  "kind": "circle"
+  "r": 108
+  "stroke": "#1c3352"
+  "width": 1.5
+  "dash": true
+
+"orb_track_2":
+  "kind": "circle"
+  "r": 170
+  "stroke": "#19304d"
+  "width": 1.5
+  "dash": true
+
+"orb_track_3":
+  "kind": "circle"
+  "r": 228
+  "stroke": "#162842"
+  "width": 1.5
+  "dash": true
+
+"hud_rings":
+  "kind": "group"
+  "scale": 0.88
+  > <"lib/instruments.sfgn">"dual_ring_hud"
+
+"uplink_tl":
+  "kind": "path"
+  "from": [-68, -42]
+  "c1": [-140, -190]
+  "c2": [-212, -162]
+  "to": [-288, -164]
+  "stroke": "#38bdf8"
+  "width": 2.5
+  "draw": 0.0
+
+"uplink_tr":
+  "kind": "path"
+  "from": [68, -42]
+  "c1": [140, -190]
+  "c2": [212, -162]
+  "to": [288, -164]
+  "stroke": "#34d399"
+  "width": 2.5
+  "draw": 0.0
+
+"uplink_l_bm":
+  "kind": "path"
+  "from": [-288, -164]
+  "c1": [-250, 120]
+  "c2": [-130, 214]
+  "to": [0, 224]
+  "stroke": "#fbbf24"
+  "width": 2
+  "draw": 0.0
+
+"uplink_r_bm":
+  "kind": "path"
+  "from": [0, 224]
+  "c1": [130, 214]
+  "c2": [250, 120]
+  "to": [288, -164]
+  "stroke": "#fb7185"
+  "width": 2
+  "draw": 0.0
+
+"junc_tl":
+  "kind": "group"
+  "at": [-288, -164]
+  > <"lib/flow.sfgn">"bus_junction"
+
+"junc_tr":
+  "kind": "group"
+  "at": [288, -164]
+  > <"lib/flow.sfgn">"bus_junction"
+
+"junc_bm":
+  "kind": "group"
+  "at": [0, 224]
+  > <"lib/flow.sfgn">"bus_junction"
+
+"pk_u1":
+  "kind": "group"
+  "at": [-68, -42]
+  "alpha": 0.0
+  > <"lib/flow.sfgn">"packet_orb"
+
+"pk_u2":
+  "kind": "group"
+  "at": [68, -42]
+  "alpha": 0.0
+  > <"lib/flow.sfgn">"packet_orb"
+
+"pk_u3":
+  "kind": "group"
+  "at": [-288, -164]
+  "alpha": 0.0
+  > <"lib/flow.sfgn">"packet_orb"
+
+"pk_u4":
+  "kind": "group"
+  "at": [0, 224]
+  "alpha": 0.0
+  > <"lib/flow.sfgn">"packet_orb"
+
+"gimbal":
+  "kind": "group"
+  > <"lib/kinematics.sfgn">"gyro_gimbal"
+
+"core_pulse":
+  "kind": "circle"
+  "r": 22
+  "stroke": "#e0f2fe"
+  "width": 2
+  "bind_r": "22 + (sin(t * 4.2) * 0.5 + 0.5) * 18"
+  "bind_alpha": "0.65 - (sin(t * 4.2) * 0.5 + 0.5) * 0.45"
+
+# 3-level nested orbit: core -> sat_alpha_grp -> moon
+"sat_alpha_grp":
+  "kind": "group"
+  "bind_x": "cos(t * 0.95) * 108"
+  "bind_y": "sin(t * 0.95) * 108"
+  > ["sat_alpha", "sat_moon_ring", "sat_moon"]
+
+"sat_alpha":
+  "kind": "group"
+  "scale": 0.92
+  > <"lib/kinematics.sfgn">"planet_rig"
+
+"sat_moon_ring":
+  "kind": "circle"
+  "r": 28
+  "stroke": "#334155"
+  "width": 1.2
+
+"sat_moon":
+  "kind": "circle"
+  "r": 5
+  "fill": "#f8fafc"
+  "bind_x": "cos(t * 4.6) * 28"
+  "bind_y": "sin(t * 4.6) * 28"
+
+"sat_beta_grp":
+  "kind": "group"
+  "bind_x": "cos(-t * 0.62 + 2.1) * 170"
+  "bind_y": "sin(-t * 0.62 + 2.1) * 170"
+  > ["sat_beta"]
+
+"sat_beta":
+  "kind": "group"
+  "scale": 0.85
+  > <"lib/kinematics.sfgn">"planet_rig"
+
+"sat_gamma_grp":
+  "kind": "group"
+  "bind_x": "cos(t * 0.38 + 4.3) * 228"
+  "bind_y": "sin(t * 0.38 + 4.3) * 228"
+  > ["sat_gamma"]
+
+"sat_gamma":
+  "kind": "group"
+  "scale": 0.80
+  > <"lib/kinematics.sfgn">"planet_rig"
+
+"pc_foot":
+  "kind": "text"
+  "at": [960, 718]
+  "expr": "FREQ {freq:.1f} Hz  ·  MODE {phase_name}  ·  LINK LOCKED"
+  "font": "mono 12"
+  "fill": "#64748b"
+  "align": "center"
+
+# ---------------------------------------------------------------------------
+# Center Bottom: Signal Pipeline & Cubic Bezier Feedback Loop
+# ---------------------------------------------------------------------------
+"panel_flow":
+  "kind": "group"
+  > ["pf_bg", "pf_hdr", "pipeline_grp"]
+
+"pf_bg":
+  "kind": "rect"
+  "at": [960, 846]
+  "size": [784, 180]
+  "radius": 16
+  "fill": "#0a1222"
+  "stroke": "#1b2e4b"
+  "width": 2
+
+"pf_hdr":
+  "kind": "text"
+  "at": [592, 780]
+  "value": "PIPELINE ROUTING  ·  FEEDBACK LOOP"
+  "font": "mono bold 14"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"pipeline_grp":
+  "kind": "group"
+  "at": [960, 854]
+  > ["pipe_ab", "pipe_bc", "pipe_loop", "stage_in", "stage_proc", "stage_out", "pk_p1", "pk_p2", "pk_p3"]
+
+"pipe_ab":
+  "kind": "path"
+  "from": [-158, 0]
+  "c1": [-130, -34]
+  "c2": [-126, 34]
+  "to": [-98, 0]
+  "stroke": "#38bdf8"
+  "width": 3
+  "draw": 0.0
+
+"pipe_bc":
+  "kind": "path"
+  "from": [98, 0]
+  "c1": [126, 34]
+  "c2": [130, -34]
+  "to": [158, 0]
+  "stroke": "#34d399"
+  "width": 3
+  "draw": 0.0
+
+"pipe_loop":
+  "kind": "path"
+  "from": [256, 47]
+  "c1": [190, 74]
+  "c2": [-190, 74]
+  "to": [-256, 47]
+  "stroke": "#fbbf24"
+  "width": 2
+  "dash": true
+  "draw": 0.0
+
+"stage_in":
+  "kind": "group"
+  "at": [-256, 0]
+  > <"lib/flow.sfgn">"node_port"
+
+"stage_proc":
+  "kind": "group"
+  "at": [0, 0]
+  > <"lib/flow.sfgn">"node_port"
+
+"stage_out":
+  "kind": "group"
+  "at": [256, 0]
+  > <"lib/flow.sfgn">"node_port"
+
+"pk_p1":
+  "kind": "group"
+  "at": [-158, 0]
+  "alpha": 0.0
+  > <"lib/flow.sfgn">"packet_orb"
+
+"pk_p2":
+  "kind": "group"
+  "at": [98, 0]
+  "alpha": 0.0
+  > <"lib/flow.sfgn">"packet_orb"
+
+"pk_p3":
+  "kind": "group"
+  "at": [256, 47]
+  "alpha": 0.0
+  > <"lib/flow.sfgn">"packet_orb"
+
+# ---------------------------------------------------------------------------
+# Right Column Top: Harmonic Scope, Lissajous Tracer & 10-Bar Equalizer
+# ---------------------------------------------------------------------------
+"panel_scope":
+  "kind": "group"
+  > ["ps_bg", "ps_hdr", "ps_snr", "scope", "scope_fx", "gain_slider", "ps_foot"]
+
+"ps_bg":
+  "kind": "rect"
+  "at": [1622, 336]
+  "size": [484, 416]
+  "radius": 16
+  "fill": "#0a1222"
+  "stroke": "#1b2e4b"
+  "width": 2
+
+"ps_hdr":
+  "kind": "text"
+  "at": [1402, 158]
+  "value": "HARMONIC ANALYZER"
+  "font": "mono bold 14"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"ps_snr":
+  "kind": "text"
+  "at": [1842, 158]
+  "expr": "SNR {snr:d} dB"
+  "font": "mono bold 14"
+  "fill": "#fbbf24"
+  "align": "right"
+
+"scope":
+  "kind": "group"
+  "at": [1622, 304]
+  > <"lib/instruments.sfgn">"oscilloscope_frame"
+
+"scope_fx":
+  "kind": "group"
+  "at": [1622, 304]
+  > ["eq_0", "eq_1", "eq_2", "eq_3", "eq_4", "eq_5", "eq_6", "eq_7", "eq_8", "eq_9", "liss_orb"]
+
+"eq_0":
+  "kind": "rect"
+  "at": [-162, 12]
+  "size": [18, 40]
+  "radius": 6
+  "fill": "#38bdf8"
+  "alpha": 0.45
+  "bind_h": "22 + (sin(t * 4.4 + 0.0) * 0.5 + 0.5) * (energy * 1.5)"
+
+"eq_1":
+  "kind": "rect"
+  "at": [-126, 12]
+  "size": [18, 40]
+  "radius": 6
+  "fill": "#38bdf8"
+  "alpha": 0.55
+  "bind_h": "22 + (sin(t * 4.4 + 0.6) * 0.5 + 0.5) * (energy * 1.65)"
+
+"eq_2":
+  "kind": "rect"
+  "at": [-90, 12]
+  "size": [18, 40]
+  "radius": 6
+  "fill": "#34d399"
+  "alpha": 0.55
+  "bind_h": "22 + (sin(t * 4.4 + 1.2) * 0.5 + 0.5) * (energy * 1.75)"
+
+"eq_3":
+  "kind": "rect"
+  "at": [-54, 12]
+  "size": [18, 40]
+  "radius": 6
+  "fill": "#34d399"
+  "alpha": 0.62
+  "bind_h": "22 + (sin(t * 4.4 + 1.8) * 0.5 + 0.5) * (energy * 1.85)"
+
+"eq_4":
+  "kind": "rect"
+  "at": [-18, 12]
+  "size": [18, 40]
+  "radius": 6
+  "fill": "#fbbf24"
+  "alpha": 0.65
+  "bind_h": "22 + (sin(t * 4.4 + 2.4) * 0.5 + 0.5) * (energy * 1.9)"
+
+"eq_5":
+  "kind": "rect"
+  "at": [18, 12]
+  "size": [18, 40]
+  "radius": 6
+  "fill": "#fbbf24"
+  "alpha": 0.65
+  "bind_h": "22 + (sin(t * 4.4 + 3.0) * 0.5 + 0.5) * (energy * 1.9)"
+
+"eq_6":
+  "kind": "rect"
+  "at": [54, 12]
+  "size": [18, 40]
+  "radius": 6
+  "fill": "#fb7185"
+  "alpha": 0.62
+  "bind_h": "22 + (sin(t * 4.4 + 3.6) * 0.5 + 0.5) * (energy * 1.85)"
+
+"eq_7":
+  "kind": "rect"
+  "at": [90, 12]
+  "size": [18, 40]
+  "radius": 6
+  "fill": "#fb7185"
+  "alpha": 0.55
+  "bind_h": "22 + (sin(t * 4.4 + 4.2) * 0.5 + 0.5) * (energy * 1.75)"
+
+"eq_8":
+  "kind": "rect"
+  "at": [126, 12]
+  "size": [18, 40]
+  "radius": 6
+  "fill": "#38bdf8"
+  "alpha": 0.55
+  "bind_h": "22 + (sin(t * 4.4 + 4.8) * 0.5 + 0.5) * (energy * 1.65)"
+
+"eq_9":
+  "kind": "rect"
+  "at": [162, 12]
+  "size": [18, 40]
+  "radius": 6
+  "fill": "#38bdf8"
+  "alpha": 0.45
+  "bind_h": "22 + (sin(t * 4.4 + 5.4) * 0.5 + 0.5) * (energy * 1.5)"
+
+"liss_orb":
+  "kind": "group"
+  "scale": 0.85
+  "bind_x": "sin(t * 2.4) * 168"
+  "bind_y": "sin(t * 3.6 + 0.6) * 86"
+  > <"lib/flow.sfgn">"packet_orb"
+
+"gain_slider":
+  "kind": "group"
+  "at": [1622, 476]
+  > <"lib/kinematics.sfgn">"slider_track"
+
+"ps_foot":
+  "kind": "text"
+  "at": [1622, 514]
+  "expr": "DRIVE GAIN  ·  {energy:d}%  ·  {freq:.1f} HZ"
+  "font": "mono 12"
+  "fill": "#64748b"
+  "align": "center"
+
+# ---------------------------------------------------------------------------
+# Right Column Bottom: KPI Cards & Radial Sync Ring
+# ---------------------------------------------------------------------------
+"panel_matrix":
+  "kind": "group"
+  > ["pm_bg", "pm_hdr", "kpi_energy", "kpi_pop", "kpi_val_energy", "kpi_val_pop", "ring_sync", "card_hex", "card_hex_val"]
+
+"pm_bg":
+  "kind": "rect"
+  "at": [1622, 748]
+  "size": [484, 376]
+  "radius": 16
+  "fill": "#0a1222"
+  "stroke": "#1b2e4b"
+  "width": 2
+
+"pm_hdr":
+  "kind": "text"
+  "at": [1402, 590]
+  "value": "SYSTEM METRICS"
+  "font": "mono bold 14"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"kpi_energy":
+  "kind": "group"
+  "at": [1508, 678]
+  > <"lib/fx.sfgn">"corner_card"
+
+"kpi_val_energy":
+  "kind": "text"
+  "at": [1434, 694]
+  "expr": "{energy:d}%"
+  "font": "mono bold 34"
+  "fill": "#38bdf8"
+  "align": "left"
+
+"kpi_pop":
+  "kind": "group"
+  "at": [1736, 678]
+  > <"lib/fx.sfgn">"corner_card"
+
+"kpi_val_pop":
+  "kind": "text"
+  "at": [1662, 694]
+  "expr": "{popcount(mask):d}/8"
+  "font": "mono bold 34"
+  "fill": "#34d399"
+  "align": "left"
+
+"ring_sync":
+  "kind": "group"
+  "at": [1508, 838]
+  > <"lib/instruments.sfgn">"meter_ring"
+
+"card_hex":
+  "kind": "group"
+  "at": [1736, 838]
+  > <"lib/fx.sfgn">"corner_card"
+
+"card_hex_val":
+  "kind": "text"
+  "at": [1662, 854]
+  "expr": "0x{mask:02X}"
+  "font": "mono bold 34"
+  "fill": "#fbbf24"
+  "align": "left"
+
+# ---------------------------------------------------------------------------
+# Footer Mission Progress Rail & Live Summary
+# ---------------------------------------------------------------------------
+"footer_grp":
+  "kind": "group"
+  > ["foot_act", "mission_rail", "rail_fill_live", "rail_thumb_live", "foot_bits"]
+
+"foot_act":
+  "kind": "text"
+  "at": [62, 988]
+  "value": "ACT I · BOOT & LOCK"
+  "font": "mono bold 15"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"mission_rail":
+  "kind": "group"
+  "at": [960, 984]
+  > <"lib/fx.sfgn">"progress_rail"
+
+"rail_fill_live":
+  "kind": "rect"
+  "at": [500, 984]
+  "size": [4, 8]
+  "radius": 4
+  "anchor": "tl"
+  "fill": "#38bdf8"
+  "bind_w": "clamp((t / 16.0) * 920, 4, 920)"
+
+"rail_thumb_live":
+  "kind": "circle"
+  "at": [500, 988]
+  "r": 9
+  "fill": "#e0f2fe"
+  "stroke": "#38bdf8"
+  "width": 3
+  "bind_x": "500 + clamp(t / 16.0, 0, 1) * 920"
+
+"foot_bits":
+  "kind": "text"
+  "at": [1858, 988]
+  "expr": "ROW {tick:02d} · MASK {mask:08b} · POP {popcount(mask):d}"
+  "font": "mono 14"
+  "fill": "#64748b"
+  "align": "right"
+
+# ---------------------------------------------------------------------------
+# 4-Act Choreographed Timeline (16.0s, 60fps = 960 frames)
+# ---------------------------------------------------------------------------
+"timeline":
+  "kind": "timeline"
+  "body": """anim
+par:
+  # Full-duration continuous rotations across nested assemblies (0..16s)
+  at 0.0..16.0  radar>rd_arm.rotate: 0 -> 1440 @ linear
+  at 0.0..16.0  hud_rings>dr_outer_rot.rotate: 0 -> 240 @ linear
+  at 0.0..16.0  hud_rings>dr_inner_rot.rotate: 0 -> -420 @ linear
+  at 0.0..16.0  gimbal>gg_outer.rotate: 0 -> 540 @ in_out
+  at 0.0..16.0  gimbal>gg_outer>gg_mid.rotate: 0 -> -1080 @ in_out
+  at 0.0..16.0  junc_tl>bj_ring.rotate: 0 -> 720 @ linear
+  at 0.0..16.0  junc_tr>bj_ring.rotate: 0 -> -720 @ linear
+  at 0.0..16.0  junc_bm>bj_ring.rotate: 0 -> 540 @ linear
+
+  seq:
+    cue "Act I — Boot & Lock"
+    par:
+      # Seed labels for reusable portal components (instant at t = 0.0)
+      at +0.0..+0.0   sys_pill>sp_lbl.value: "BOOT" @ step
+      at +0.0..+0.0   gauge_vel>dg_lbl.value: "VELOCITY" @ step
+      at +0.0..+0.0   gauge_pwr>dg_lbl.value: "POWER" @ step
+      at +0.0..+0.0   sat_alpha>pl_tag.value: "ALPHA" @ step
+      at +0.0..+0.0   sat_beta>pl_tag.value: "BETA" @ step
+      at +0.0..+0.0   sat_gamma>pl_tag.value: "GAMMA" @ step
+      at +0.0..+0.0   sat_beta>pl_body.fill: #34d399 @ step
+      at +0.0..+0.0   sat_beta>pl_halo.fill: #34d399 @ step
+      at +0.0..+0.0   sat_gamma>pl_body.fill: #fbbf24 @ step
+      at +0.0..+0.0   sat_gamma>pl_halo.fill: #fbbf24 @ step
+      at +0.0..+0.0   stage_in>np_title.value: "INGEST" @ step
+      at +0.0..+0.0   stage_in>np_sub.value: "IDLE" @ step
+      at +0.0..+0.0   stage_proc>np_title.value: "INTEGRATE" @ step
+      at +0.0..+0.0   stage_proc>np_sub.value: "IDLE" @ step
+      at +0.0..+0.0   stage_out>np_title.value: "DISPATCH" @ step
+      at +0.0..+0.0   stage_out>np_sub.value: "IDLE" @ step
+      at +0.0..+0.0   kpi_energy>cc_title.value: "ENERGY" @ step
+      at +0.0..+0.0   kpi_energy>cc_value.value: "" @ step
+      at +0.0..+0.0   kpi_pop>cc_title.value: "ACTIVE BITS" @ step
+      at +0.0..+0.0   kpi_pop>cc_value.value: "" @ step
+      at +0.0..+0.0   kpi_pop>cc_accent.fill: #34d399 @ step
+      at +0.0..+0.0   card_hex>cc_title.value: "MASK HEX" @ step
+      at +0.0..+0.0   card_hex>cc_value.value: "" @ step
+      at +0.0..+0.0   card_hex>cc_accent.fill: #fbbf24 @ step
+      at +0.0..+0.0   mission_rail>pr_fill.alpha: 0.0 @ step
+      at +0.0..+0.0   mission_rail>pr_thumb.alpha: 0.0 @ step
+
+      # Subtle entrance on panels
+      at +0.0..+0.9   panel_radar.alpha: 0.0 -> 1.0 @ out_cubic
+      at +0.1..+1.0   panel_core.alpha: 0.0 -> 1.0 @ out_cubic
+      at +0.2..+1.1   panel_scope.alpha: 0.0 -> 1.0 @ out_cubic
+      at +0.3..+1.2   panel_gauges.alpha: 0.0 -> 1.0 @ out_cubic
+      at +0.4..+1.3   panel_flow.alpha: 0.0 -> 1.0 @ out_cubic
+      at +0.5..+1.4   panel_matrix.alpha: 0.0 -> 1.0 @ out_cubic
+
+      # Progressive telemetry table drive (Act I: rows 0 -> 4)
+      bind telemetry tick 0..4 during +0.0..+3.4 @ step
+
+      # Gauge warm-up
+      at +0.6..+2.8   gauge_vel>dg_needle_arm.rotate: -135 -> -25 @ spring
+      at +0.6..+2.8   gauge_vel>dg_arc.sweep: 12 -> 110 @ spring
+      at +1.4..+1.41  gauge_vel>dg_val.value: "22" @ step
+      at +2.6..+2.61  gauge_vel>dg_val.value: "41" @ step
+
+      at +0.9..+3.0   gauge_pwr>dg_needle_arm.rotate: -135 -> -55 @ out_cubic
+      at +0.9..+3.0   gauge_pwr>dg_arc.sweep: 12 -> 80 @ out_cubic
+      at +1.8..+1.81  gauge_pwr>dg_val.value: "18" @ step
+      at +2.9..+2.91  gauge_pwr>dg_val.value: "30" @ step
+
+      # Sync ring starts climbing
+      at +0.8..+3.2   ring_sync>mr_prog.sweep: 0 -> 90 @ out_cubic
+      at +1.8..+1.81  ring_sync>mr_val.value: "12%" @ step
+      at +3.0..+3.01  ring_sync>mr_val.value: "25%" @ step
+
+      # Slider warms up
+      at +0.8..+3.2   gain_slider>sl_active.to: [-40, 0] @ out_cubic
+      at +0.8..+3.2   gain_slider>sl_knob.at: [-40, 0] @ out_cubic
+
+      # Status shift to LOCK
+      at +2.4..+2.41  sys_pill>sp_lbl.value: "LOCK" @ step
+      at +2.4..+2.9   sys_pill>sp_bg.stroke: #34d399 -> #38bdf8 @ in_out
+      at +2.4..+2.9   sys_pill>sp_dot.fill: #34d399 -> #38bdf8 @ in_out
+
+    pause 0.1
+    cue "Act II — Telemetry Sync"
+    par:
+      at +0.0..+0.01  foot_act.value: "ACT II · TELEMETRY SYNC" @ step
+      at +0.0..+0.01  sys_pill>sp_lbl.value: "SYNC" @ step
+      at +0.0..+0.01  stage_in>np_sub.value: "RX LIVE" @ step
+      at +0.6..+0.61  stage_proc>np_sub.value: "COMPUTE" @ step
+      at +1.2..+1.21  stage_out>np_sub.value: "TX LIVE" @ step
+
+      # Drive signal table rows 4 -> 9
+      bind telemetry tick 4..9 during +0.0..+4.4 @ step
+
+      # Draw cubic Bezier uplinks and pipeline routes
+      at +0.0..+1.0   uplink_tl.draw: 0.0 -> 1.0 @ out_cubic
+      at +0.2..+1.2   uplink_tr.draw: 0.0 -> 1.0 @ out_cubic
+      at +0.5..+1.6   uplink_l_bm.draw: 0.0 -> 1.0 @ out_cubic
+      at +0.7..+1.8   uplink_r_bm.draw: 0.0 -> 1.0 @ out_cubic
+      at +0.2..+1.1   pipe_ab.draw: 0.0 -> 1.0 @ out_cubic
+      at +0.6..+1.5   pipe_bc.draw: 0.0 -> 1.0 @ out_cubic
+      at +1.0..+2.2   pipe_loop.draw: 0.0 -> 1.0 @ out_cubic
+
+      # Highlight pipeline boxes sequentially
+      at +0.2..+0.6   stage_in>np_box.stroke: #38bdf8 -> #34d399 @ in_out
+      at +0.8..+1.2   stage_proc>np_box.stroke: #38bdf8 -> #fbbf24 @ in_out
+      at +1.4..+1.8   stage_out>np_box.stroke: #38bdf8 -> #34d399 @ in_out
+
+      # Reveal & travel packets along curved conduits
+      at +0.9..+1.1   pk_u1.alpha: 0.0 -> 1.0 @ out_cubic
+      travel pk_u1 along uplink_tl during +0.9..+2.4 @ in_out
+      travel pk_u1 along uplink_tl during +2.5..+4.0 @ out_cubic
+
+      at +1.1..+1.3   pk_u2.alpha: 0.0 -> 1.0 @ out_cubic
+      travel pk_u2 along uplink_tr during +1.1..+2.6 @ in_out
+      travel pk_u2 along uplink_tr during +2.7..+4.2 @ out_cubic
+
+      at +1.6..+1.8   pk_u3.alpha: 0.0 -> 1.0 @ out_cubic
+      travel pk_u3 along uplink_l_bm during +1.6..+3.3 @ in_out
+
+      at +1.8..+2.0   pk_u4.alpha: 0.0 -> 1.0 @ out_cubic
+      travel pk_u4 along uplink_r_bm during +1.8..+3.6 @ in_out
+
+      # Pipeline traveling packets
+      at +1.1..+1.3   pk_p1.alpha: 0.0 -> 1.0 @ out_cubic
+      travel pk_p1 along pipe_ab during +1.1..+2.1 @ in_out
+      travel pk_p1 along pipe_ab during +2.3..+3.3 @ in_out
+
+      at +1.5..+1.7   pk_p2.alpha: 0.0 -> 1.0 @ out_cubic
+      travel pk_p2 along pipe_bc during +1.5..+2.5 @ in_out
+      travel pk_p2 along pipe_bc during +2.7..+3.7 @ in_out
+
+      at +2.2..+2.4   pk_p3.alpha: 0.0 -> 1.0 @ out_cubic
+      travel pk_p3 along pipe_loop during +2.2..+4.2 @ in_out
+
+      # Radar beacon ripple pings
+      at +0.4..+1.6   blip_1>pb_wave.r: 10 -> 44 @ out_cubic
+      at +0.4..+1.6   blip_1>pb_wave.alpha: 0.9 -> 0.0 @ out_cubic
+      at +1.7..+2.9   blip_2>pb_wave.r: 10 -> 44 @ out_cubic
+      at +1.7..+2.9   blip_2>pb_wave.alpha: 0.9 -> 0.0 @ out_cubic
+      at +2.9..+4.1   blip_3>pb_wave.r: 10 -> 44 @ out_cubic
+      at +2.9..+4.1   blip_3>pb_wave.alpha: 0.9 -> 0.0 @ out_cubic
+
+      # Gauges & ring climb into mid-band
+      at +0.4..+3.4   gauge_vel>dg_needle_arm.rotate: -25 -> 48 @ spring
+      at +0.4..+3.4   gauge_vel>dg_arc.sweep: 110 -> 183 @ spring
+      at +1.4..+1.41  gauge_vel>dg_val.value: "58" @ step
+      at +3.0..+3.01  gauge_vel>dg_val.value: "68" @ step
+
+      at +0.6..+3.6   gauge_pwr>dg_needle_arm.rotate: -55 -> 26 @ spring
+      at +0.6..+3.6   gauge_pwr>dg_arc.sweep: 80 -> 161 @ spring
+      at +1.8..+1.81  gauge_pwr>dg_val.value: "48" @ step
+      at +3.2..+3.21  gauge_pwr>dg_val.value: "60" @ step
+
+      at +0.4..+4.0   ring_sync>mr_prog.sweep: 90 -> 216 @ out_cubic
+      at +2.0..+2.01  ring_sync>mr_val.value: "45%" @ step
+      at +3.8..+3.81  ring_sync>mr_val.value: "60%" @ step
+
+      at +0.4..+3.8   gain_slider>sl_active.to: [34, 0] @ out_cubic
+      at +0.4..+3.8   gain_slider>sl_knob.at: [34, 0] @ out_cubic
+
+    pause 0.1
+    cue "Act III — Harmonic Burst"
+    par:
+      at +0.0..+0.01  foot_act.value: "ACT III · HARMONIC BURST" @ step
+      at +0.0..+0.01  sys_pill>sp_lbl.value: "BURST" @ step
+      at +0.0..+0.6   sys_pill>sp_bg.stroke: #38bdf8 -> #fbbf24 @ in_out
+      at +0.0..+0.6   sys_pill>sp_dot.fill: #38bdf8 -> #fbbf24 @ in_out
+
+      # Drive peak rows 9 -> 13
+      bind telemetry tick 9..13 during +0.0..+4.2 @ step
+
+      # Palette surge into amber & rose
+      at +0.0..+1.2   pc_bg.stroke: #1b2e4b -> #fbbf24 @ in_out
+      at +0.0..+1.0   gauge_vel>dg_arc.stroke: #38bdf8 -> #fbbf24 @ in_out
+      at +0.0..+1.0   gauge_pwr>dg_arc.stroke: #38bdf8 -> #fb7185 @ in_out
+      at +0.0..+1.2   gimbal>gg_core.fill: #38bdf8 -> #fbbf24 @ in_out
+      at +0.2..+1.2   gain_slider>sl_active.stroke: #38bdf8 -> #fb7185 @ in_out
+      at +0.2..+1.2   gain_slider>sl_knob.stroke: #38bdf8 -> #fb7185 @ in_out
+      at +0.4..+1.4   uplink_tl.stroke: #38bdf8 -> #fbbf24 @ in_out
+      at +0.4..+1.4   uplink_tr.stroke: #34d399 -> #fb7185 @ in_out
+      at +0.2..+1.2   rail_fill_live.fill: #38bdf8 -> #fbbf24 @ in_out
+      at +0.2..+1.2   rail_thumb_live.stroke: #38bdf8 -> #fbbf24 @ in_out
+
+      # Peak gauge overshoot
+      at +0.2..+2.0   gauge_vel>dg_needle_arm.rotate: 48 -> 122 @ spring
+      at +0.2..+2.0   gauge_vel>dg_arc.sweep: 183 -> 257 @ spring
+      at +1.0..+1.01  gauge_vel>dg_val.value: "86" @ step
+      at +2.2..+2.21  gauge_vel>dg_val.value: "95" @ step
+
+      at +0.4..+2.4   gauge_pwr>dg_needle_arm.rotate: 26 -> 114 @ spring
+      at +0.4..+2.4   gauge_pwr>dg_arc.sweep: 161 -> 249 @ spring
+      at +1.2..+1.21  gauge_pwr>dg_val.value: "82" @ step
+      at +2.4..+2.41  gauge_pwr>dg_val.value: "92" @ step
+
+      at +0.2..+3.8   ring_sync>mr_prog.sweep: 216 -> 324 @ out_cubic
+      at +1.6..+1.61  ring_sync>mr_val.value: "78%" @ step
+      at +3.2..+3.21  ring_sync>mr_val.value: "90%" @ step
+
+      at +0.2..+2.4   gain_slider>sl_active.to: [122, 0] @ spring
+      at +0.2..+2.4   gain_slider>sl_knob.at: [122, 0] @ spring
+
+      # Second wave of high-speed packets
+      travel pk_u1 along uplink_tl during +0.2..+1.3 @ out_cubic
+      travel pk_u2 along uplink_tr during +0.4..+1.5 @ out_cubic
+      travel pk_u3 along uplink_l_bm during +0.6..+1.8 @ out_cubic
+      travel pk_u4 along uplink_r_bm during +0.9..+2.1 @ out_cubic
+      travel pk_u1 along uplink_tl during +2.1..+3.2 @ out_cubic
+      travel pk_u2 along uplink_tr during +2.3..+3.4 @ out_cubic
+      travel pk_p1 along pipe_ab during +0.3..+1.2 @ out_cubic
+      travel pk_p2 along pipe_bc during +0.9..+1.8 @ out_cubic
+      travel pk_p3 along pipe_loop during +1.4..+2.8 @ out_cubic
+      travel pk_p1 along pipe_ab during +2.4..+3.3 @ out_cubic
+      travel pk_p2 along pipe_bc during +3.0..+3.9 @ out_cubic
+
+      # Double radar ping wave
+      at +0.5..+1.8   blip_1>pb_wave.r: 10 -> 50 @ out_cubic
+      at +0.5..+1.8   blip_1>pb_wave.alpha: 1.0 -> 0.0 @ out_cubic
+      at +1.5..+2.8   blip_2>pb_wave.r: 10 -> 50 @ out_cubic
+      at +1.5..+2.8   blip_2>pb_wave.alpha: 1.0 -> 0.0 @ out_cubic
+      at +2.5..+3.8   blip_3>pb_wave.r: 10 -> 50 @ out_cubic
+      at +2.5..+3.8   blip_3>pb_wave.alpha: 1.0 -> 0.0 @ out_cubic
+
+      # Pipeline stage burst highlight
+      at +0.6..+1.2   stage_proc>np_box.stroke: #fbbf24 -> #fb7185 @ in_out
+      at +0.6..+1.2   stage_proc>np_led.fill: #34d399 -> #fb7185 @ in_out
+
+    pause 0.3
+    cue "Act IV — Stabilize & Complete"
+    par:
+      at +0.0..+0.01  foot_act.value: "ACT IV · STABILIZE & LOCK" @ step
+      at +0.0..+0.01  sys_pill>sp_lbl.value: "SYNC OK" @ step
+      at +0.0..+0.8   sys_pill>sp_bg.stroke: #fbbf24 -> #34d399 @ in_out
+      at +0.0..+0.8   sys_pill>sp_dot.fill: #fbbf24 -> #34d399 @ in_out
+
+      # Final settle rows 13 -> 15
+      bind telemetry tick 13..15 during +0.0..+3.0 @ step
+
+      # Return palette into calm emerald/cyan harmony
+      at +0.0..+1.5   pc_bg.stroke: #fbbf24 -> #34d399 @ in_out
+      at +0.0..+1.5   gauge_vel>dg_arc.stroke: #fbbf24 -> #34d399 @ in_out
+      at +0.0..+1.5   gauge_pwr>dg_arc.stroke: #fb7185 -> #38bdf8 @ in_out
+      at +0.0..+1.5   gimbal>gg_core.fill: #fbbf24 -> #34d399 @ in_out
+      at +0.0..+1.4   uplink_tl.stroke: #fbbf24 -> #38bdf8 @ in_out
+      at +0.0..+1.4   uplink_tr.stroke: #fb7185 -> #34d399 @ in_out
+      at +0.0..+1.4   stage_proc>np_box.stroke: #fb7185 -> #34d399 @ in_out
+      at +0.0..+1.4   stage_proc>np_led.fill: #fb7185 -> #34d399 @ in_out
+      at +0.0..+1.4   gain_slider>sl_active.stroke: #fb7185 -> #34d399 @ in_out
+      at +0.0..+1.4   gain_slider>sl_knob.stroke: #fb7185 -> #34d399 @ in_out
+      at +0.0..+1.4   rail_fill_live.fill: #fbbf24 -> #34d399 @ in_out
+      at +0.0..+1.4   rail_thumb_live.stroke: #fbbf24 -> #34d399 @ in_out
+
+      # Settle gauges & complete sync ring
+      at +0.0..+2.0   gauge_vel>dg_needle_arm.rotate: 122 -> 66 @ in_out
+      at +0.0..+2.0   gauge_vel>dg_arc.sweep: 257 -> 201 @ in_out
+      at +1.4..+1.41  gauge_vel>dg_val.value: "74" @ step
+
+      at +0.0..+2.0   gauge_pwr>dg_needle_arm.rotate: 114 -> 58 @ in_out
+      at +0.0..+2.0   gauge_pwr>dg_arc.sweep: 249 -> 193 @ in_out
+      at +1.4..+1.41  gauge_pwr>dg_val.value: "72" @ step
+
+      at +0.0..+2.0   ring_sync>mr_prog.sweep: 324 -> 360 @ out_cubic
+      at +1.6..+1.61  ring_sync>mr_val.value: "100%" @ step
+
+      at +0.0..+2.0   gain_slider>sl_active.to: [62, 0] @ in_out
+      at +0.0..+2.0   gain_slider>sl_knob.at: [62, 0] @ in_out
+
+      # Final graceful packet return
+      travel pk_p3 along pipe_loop during +0.2..+2.2 @ out_cubic
+      travel pk_u3 along uplink_l_bm during +0.3..+2.1 @ out_cubic
+      travel pk_u4 along uplink_r_bm during +0.5..+2.3 @ out_cubic
+      at +2.3..+3.1   pk_p1.alpha: 1.0 -> 0.35 @ in_out
+      at +2.3..+3.1   pk_p2.alpha: 1.0 -> 0.35 @ in_out
+      at +2.3..+3.1   pk_p3.alpha: 1.0 -> 0.35 @ in_out
+"""

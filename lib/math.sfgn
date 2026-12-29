@@ -1,0 +1,194 @@
+>:
+  "kind": "scene"
+  "title": "Reusable Math & Diagram Library"
+  > ["axis_xy", "vector_arrow", "value_chip", "formula_card", "threshold_meter"]
+
+"axis_xy":
+  "kind": "group"
+  > ["x_line", "y_line", "x_tick"#0, "x_tick"#1, "x_tick"#2, "y_tick"#0, "y_tick"#1, "x_lbl", "y_lbl", "origin_dot"]
+
+"x_line":
+  "kind": "line"
+  "from": [-220, 0]
+  "to": [220, 0]
+  "stroke": "#64748b"
+  "width": 3
+
+"y_line":
+  "kind": "line"
+  "from": [0, 140]
+  "to": [0, -140]
+  "stroke": "#64748b"
+  "width": 3
+
+"x_tick"#0:
+  "kind": "line"
+  "from": [-140, -7]
+  "to": [-140, 7]
+  "stroke": "#475569"
+  "width": 2
+
+"x_tick"#1:
+  "kind": "line"
+  "from": [70, -7]
+  "to": [70, 7]
+  "stroke": "#475569"
+  "width": 2
+
+"x_tick"#2:
+  "kind": "line"
+  "from": [140, -7]
+  "to": [140, 7]
+  "stroke": "#475569"
+  "width": 2
+
+"y_tick"#0:
+  "kind": "line"
+  "from": [-7, -70]
+  "to": [7, -70]
+  "stroke": "#475569"
+  "width": 2
+
+"y_tick"#1:
+  "kind": "line"
+  "from": [-7, 70]
+  "to": [7, 70]
+  "stroke": "#475569"
+  "width": 2
+
+"x_lbl":
+  "kind": "text"
+  "at": [238, 0]
+  "value": "x"
+  "font": "mono bold 20"
+  "fill": "#94a3b8"
+  "align": "left"
+
+"y_lbl":
+  "kind": "text"
+  "at": [0, -162]
+  "value": "y"
+  "font": "mono bold 20"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"origin_dot":
+  "kind": "circle"
+  "r": 5
+  "fill": "#38bdf8"
+
+"vector_arrow":
+  "kind": "group"
+  > ["shaft", "head", "tag"]
+
+"shaft":
+  "kind": "line"
+  "from": [0, 0]
+  "to": [160, 0]
+  "stroke": "#38bdf8"
+  "width": 5
+
+"head":
+  "kind": "circle"
+  "at": [160, 0]
+  "r": 8
+  "fill": "#38bdf8"
+
+"tag":
+  "kind": "text"
+  "at": [80, -24]
+  "value": "v"
+  "font": "mono bold 20"
+  "fill": "#7dd3fc"
+  "align": "center"
+
+"value_chip":
+  "kind": "group"
+  > ["box", "lbl", "val"]
+
+"box":
+  "kind": "rect"
+  "size": [150, 82]
+  "radius": 12
+  "fill": "#1e293b"
+  "stroke": "#38bdf8"
+  "width": 2.5
+
+"lbl":
+  "kind": "text"
+  "at": [0, -18]
+  "value": "KEY"
+  "font": "mono 14"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"val":
+  "kind": "text"
+  "at": [0, 14]
+  "value": "0"
+  "font": "mono bold 28"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"formula_card":
+  "kind": "group"
+  > ["bg", "title", "expr"]
+
+"bg":
+  "kind": "rect"
+  "size": [440, 118]
+  "radius": 14
+  "fill": "#111c30"
+  "stroke": "#334155"
+  "width": 2
+
+"title":
+  "kind": "text"
+  "at": [0, -28]
+  "value": "EQUATION"
+  "font": "mono 15"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"expr":
+  "kind": "text"
+  "at": [0, 16]
+  "value": "y = clamp(x, 0, 15)"
+  "font": "mono bold 24"
+  "fill": "#e0f2fe"
+  "align": "center"
+
+"threshold_meter":
+  "kind": "group"
+  > ["track", "fill_bar", "thr_line", "meter_lbl"]
+
+"track":
+  "kind": "rect"
+  "size": [74, 210]
+  "radius": 12
+  "fill": "#0f172a"
+  "stroke": "#475569"
+  "width": 2.5
+
+"fill_bar":
+  "kind": "rect"
+  "at": [0, 52]
+  "size": [58, 96]
+  "radius": 8
+  "fill": "#38bdf8"
+
+"thr_line":
+  "kind": "line"
+  "from": [-44, -42]
+  "to": [44, -42]
+  "stroke": "#fbbf24"
+  "width": 3
+  "dash": true
+
+"meter_lbl":
+  "kind": "text"
+  "at": [0, 128]
+  "value": "ACC"
+  "font": "mono 16"
+  "fill": "#cbd5e1"
+  "align": "center"

@@ -1,0 +1,58 @@
+>:
+  "kind": "scene"
+  "title": "External Portal Composition"
+  "size": [1920, 1080]
+  "fps": 60
+  "bg": "#0b1120"
+  "duration": 5.0
+  > ["title", "badge_a", "badge_b", "gauge", "note_card", "timeline"]
+
+"title":
+  "kind": "text"
+  "at": [960, 108]
+  "value": "Multi-File SFGN Composition via External Portals"
+  "font": "sans bold 44"
+  "fill": "#f8fafc"
+  "align": "center"
+
+# Instantiate the exact same component from lib/ui.sfgn twice with independent animations
+"badge_a":
+  "kind": "group"
+  "at": [620, 340]
+  > <"lib/ui.sfgn">"pill_badge"
+
+"badge_b":
+  "kind": "group"
+  "at": [1300, 340]
+  > <"lib/ui.sfgn">"pill_badge"
+
+"gauge":
+  "kind": "group"
+  "at": [960, 560]
+  > <"lib/ui.sfgn">"meter_ring"
+
+"note_card":
+  "kind": "group"
+  "at": [960, 860]
+  > <"lib/ui.sfgn">"callout_card"
+
+"timeline":
+  "kind": "timeline"
+  "body": """anim
+seq:
+  cue "init_instances"
+  par:
+    at +0.0..+0.01  badge_a>lbl.value: "NODE A" @ step
+    at +0.0..+0.01  badge_b>lbl.value: "NODE B" @ step
+    at +0.0..+0.01  note_card>heading.value: "From lib/ui.sfgn" @ step
+    at +0.0..+0.8   badge_a>bg.stroke: #38bdf8 -> #34d399 @ in_out
+    at +0.2..+1.0   badge_b>bg.stroke: #38bdf8 -> #fbbf24 @ in_out
+  cue "animate_gauge"
+  par:
+    at +0.0..+2.0   gauge>progress.sweep: 0 -> 306 @ out_cubic
+    at +0.0..+0.6   gauge>readout.value: "0%" -> "35%" @ step
+    at +0.6..+1.2   gauge>readout.value: "35%" -> "65%" @ step
+    at +1.2..+2.0   gauge>readout.value: "65%" -> "85%" @ step
+  cue "highlight_card"
+  at +0.0..+0.6     note_card>card_bg.stroke: #475569 -> #38bdf8 @ in_out
+"""

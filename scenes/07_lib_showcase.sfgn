@@ -1,0 +1,93 @@
+>:
+  "kind": "scene"
+  "title": "Standard Library Showcase"
+  "size": [1920, 1080]
+  "fps": 60
+  "bg": "#0b1120"
+  "duration": 6.0
+  > ["header", "eq_card", "reg_nib", "gate", "kpi", "spark", "meter", "ring", "badge", "timeline"]
+
+"header":
+  "kind": "text"
+  "at": [960, 86]
+  "value": "Phase 4 · Reusable SFGN Standard Libraries"
+  "font": "sans bold 44"
+  "fill": "#f8fafc"
+  "align": "center"
+
+# From lib/math.sfgn
+"eq_card":
+  "kind": "group"
+  "at": [420, 270]
+  > <"lib/math.sfgn">"formula_card"
+
+"meter":
+  "kind": "group"
+  "at": [1540, 560]
+  > <"lib/math.sfgn">"threshold_meter"
+
+# From lib/bits.sfgn
+"reg_nib":
+  "kind": "group"
+  "at": [420, 520]
+  > <"lib/bits.sfgn">"nibble_box"
+
+"gate":
+  "kind": "group"
+  "at": [420, 740]
+  > <"lib/bits.sfgn">"mask_gate"
+
+# From lib/charts.sfgn
+"kpi":
+  "kind": "group"
+  "at": [960, 270]
+  > <"lib/charts.sfgn">"kpi_tile"
+
+"spark":
+  "kind": "group"
+  "at": [960, 540]
+  > <"lib/charts.sfgn">"spark_frame"
+
+# From lib/ui.sfgn
+"ring":
+  "kind": "group"
+  "at": [1540, 270]
+  > <"lib/ui.sfgn">"meter_ring"
+
+"badge":
+  "kind": "group"
+  "at": [960, 800]
+  > <"lib/ui.sfgn">"pill_badge"
+
+"timeline":
+  "kind": "timeline"
+  "body": """anim
+seq:
+  cue "labels"
+  par:
+    at +0.0..+0.01  eq_card>title.value: "SATURATING RULE" @ step
+    at +0.0..+0.01  eq_card>expr.value: "min(a + b, 15)" @ step
+    at +0.0..+0.01  reg_nib>idx.value: "nibble 0" @ step
+    at +0.0..+0.01  kpi>label.value: "THROUGHPUT" @ step
+    at +0.0..+0.01  kpi>metric.value: "60 fps" @ step
+    at +0.0..+0.01  kpi>delta.value: "SDF" @ step
+    at +0.0..+0.01  spark>title.value: "WAVEFORM" @ step
+    at +0.0..+0.01  badge>lbl.value: "4 LIBS" @ step
+    at +0.0..+0.01  meter>meter_lbl.value: "LIMIT" @ step
+  cue "animate_bits"
+  par:
+    at +0.0..+0.6   reg_nib>bits.value: "0011" -> "0110" @ step
+    at +0.6..+1.2   reg_nib>bits.value: "0110" -> "1100" @ step
+    at +1.2..+1.8   reg_nib>bits.value: "1100" -> "1111" @ step
+    at +0.0..+1.8   spark>curve.draw: 0 -> 1 @ out_cubic
+    at +0.0..+1.8   ring>progress.sweep: 0 -> 324 @ out_cubic
+    at +0.0..+0.9   ring>readout.value: "0%" -> "50%" @ step
+    at +0.9..+1.8   ring>readout.value: "50%" -> "90%" @ step
+  cue "threshold_hit"
+  par:
+    at +0.0..+0.9   meter>fill_bar.h: 40 -> 168 @ spring
+    at +0.0..+0.9   meter>fill_bar.y: 78 -> 14 @ spring
+    at +0.0..+0.5   meter>fill_bar.fill: #38bdf8 -> #fbbf24 @ in_out
+    at +0.0..+0.5   gate>body.stroke: #34d399 -> #38bdf8 @ in_out
+    at +0.0..+0.5   badge>bg.stroke: #38bdf8 -> #34d399 @ in_out
+"""

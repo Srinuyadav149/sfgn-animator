@@ -1,0 +1,210 @@
+>:
+  "kind": "scene"
+  "title": "Kinematics & Mechanical Assemblies Library"
+  > ["gyro_gimbal", "radar_sweep", "planet_rig", "slider_track"]
+
+# Nested 3-axis rotating gimbal assembly with luminous center core.
+"gyro_gimbal":
+  "kind": "group"
+  > ["gg_outer", "gg_core"]
+
+"gg_outer":
+  "kind": "group"
+  > ["gg_o_arc1", "gg_o_arc2", "gg_o_pin1", "gg_o_pin2", "gg_mid"]
+
+"gg_o_arc1":
+  "kind": "arc"
+  "r": 76
+  "start": -70
+  "sweep": 140
+  "stroke": "#38bdf8"
+  "width": 5
+
+"gg_o_arc2":
+  "kind": "arc"
+  "r": 76
+  "start": 110
+  "sweep": 140
+  "stroke": "#38bdf8"
+  "width": 5
+
+"gg_o_pin1":
+  "kind": "circle"
+  "at": [0, -76]
+  "r": 4
+  "fill": "#e0f2fe"
+
+"gg_o_pin2":
+  "kind": "circle"
+  "at": [0, 76]
+  "r": 4
+  "fill": "#e0f2fe"
+
+"gg_mid":
+  "kind": "group"
+  > ["gg_m_arc1", "gg_m_arc2", "gg_m_ring"]
+
+"gg_m_arc1":
+  "kind": "arc"
+  "r": 54
+  "start": 15
+  "sweep": 150
+  "stroke": "#34d399"
+  "width": 4
+
+"gg_m_arc2":
+  "kind": "arc"
+  "r": 54
+  "start": 195
+  "sweep": 150
+  "stroke": "#34d399"
+  "width": 4
+
+"gg_m_ring":
+  "kind": "circle"
+  "r": 36
+  "stroke": "#fbbf24"
+  "width": 2
+  "dash": true
+
+"gg_core":
+  "kind": "circle"
+  "r": 22
+  "fill": "#38bdf8"
+  "stroke": "#e0f2fe"
+  "width": 3
+
+# Circular radar scope with concentric range rings and rotating sweep arm.
+"radar_sweep":
+  "kind": "group"
+  > ["rd_bg", "rd_r1", "rd_r2", "rd_ax", "rd_ay", "rd_arm", "rd_hub"]
+
+"rd_bg":
+  "kind": "circle"
+  "r": 134
+  "fill": "#07111f"
+  "stroke": "#1e3a5f"
+  "width": 2
+
+"rd_r1":
+  "kind": "circle"
+  "r": 88
+  "stroke": "#162d47"
+  "width": 1.5
+  "dash": true
+
+"rd_r2":
+  "kind": "circle"
+  "r": 44
+  "stroke": "#162d47"
+  "width": 1.5
+
+"rd_ax":
+  "kind": "line"
+  "from": [-134, 0]
+  "to": [134, 0]
+  "stroke": "#162d47"
+  "width": 1.2
+
+"rd_ay":
+  "kind": "line"
+  "from": [0, -134]
+  "to": [0, 134]
+  "stroke": "#162d47"
+  "width": 1.2
+
+"rd_arm":
+  "kind": "group"
+  > ["rd_trail", "rd_trail2", "rd_beam"]
+
+"rd_trail":
+  "kind": "arc"
+  "r": 100
+  "start": -132
+  "sweep": 42
+  "stroke": "#34d399"
+  "width": 28
+  "alpha": 0.14
+
+"rd_trail2":
+  "kind": "arc"
+  "r": 58
+  "start": -128
+  "sweep": 38
+  "stroke": "#34d399"
+  "width": 22
+  "alpha": 0.12
+
+"rd_beam":
+  "kind": "line"
+  "from": [0, 0]
+  "to": [0, -132]
+  "stroke": "#34d399"
+  "width": 3
+
+"rd_hub":
+  "kind": "circle"
+  "r": 6
+  "fill": "#34d399"
+  "stroke": "#07111f"
+  "width": 2
+
+# Orbital body with atmospheric halo, surface core, and tag.
+"planet_rig":
+  "kind": "group"
+  > ["pl_halo", "pl_body", "pl_spec", "pl_tag"]
+
+"pl_halo":
+  "kind": "circle"
+  "r": 24
+  "fill": "#38bdf8"
+  "alpha": 0.22
+
+"pl_body":
+  "kind": "circle"
+  "r": 14
+  "fill": "#38bdf8"
+  "stroke": "#e0f2fe"
+  "width": 2
+
+"pl_spec":
+  "kind": "circle"
+  "at": [-4, -4]
+  "r": 3.5
+  "fill": "#f8fafc"
+  "alpha": 0.8
+
+"pl_tag":
+  "kind": "text"
+  "at": [0, 32]
+  "value": "NODE"
+  "font": "mono 12"
+  "fill": "#cbd5e1"
+  "align": "center"
+
+# Horizontal linear slider rail with active bar and traveling knob.
+"slider_track":
+  "kind": "group"
+  > ["sl_rail", "sl_active", "sl_knob"]
+
+"sl_rail":
+  "kind": "line"
+  "from": [-140, 0]
+  "to": [140, 0]
+  "stroke": "#1e293b"
+  "width": 6
+
+"sl_active":
+  "kind": "line"
+  "from": [-140, 0]
+  "to": [-40, 0]
+  "stroke": "#38bdf8"
+  "width": 6
+
+"sl_knob":
+  "kind": "circle"
+  "at": [-40, 0]
+  "r": 10
+  "fill": "#f8fafc"
+  "stroke": "#38bdf8"
+  "width": 3

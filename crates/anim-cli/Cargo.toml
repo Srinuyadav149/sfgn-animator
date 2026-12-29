@@ -1,0 +1,9 @@
+[package]
+name = "anim-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Headless CLI for validating SFGN scenes, exporting cue manifests, and dumping deterministic frames"
+
+[dependencies]
+anim-core = { path = "../anim-core" }

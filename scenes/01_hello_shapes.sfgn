@@ -1,0 +1,93 @@
+>:
+  "kind": "scene"
+  "title": "Hello Primitives"
+  "size": [1920, 1080]
+  "fps": 60
+  "bg": "#0f172a"
+  "duration": 4.8
+  > ["header", "hero", "caption", "timeline"]
+
+"header":
+  "kind": "text"
+  "at": [960, 120]
+  "value": "SFGN v1.0 + Composable Primitives"
+  "font": "sans bold 46"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"hero":
+  "kind": "group"
+  "at": [960, 520]
+  > ["ring", "box", "lbl", "orbit_dot", "arc_progress"]
+
+"ring":
+  "kind": "circle"
+  "r": 160
+  "stroke": "#38bdf8"
+  "width": 5
+  "draw": 0
+
+"arc_progress":
+  "kind": "arc"
+  "r": 195
+  "start": -90
+  "sweep": 0
+  "stroke": "#34d399"
+  "width": 6
+
+"box":
+  "kind": "rect"
+  "size": [220, 110]
+  "radius": 18
+  "fill": "#1e293b"
+  "stroke": "#64748b"
+  "width": 3
+  "alpha": 0
+
+"lbl":
+  "kind": "text"
+  "value": "0"
+  "font": "mono bold 54"
+  "fill": "#f8fafc"
+  "align": "center"
+  "alpha": 0
+
+"orbit_dot":
+  "kind": "circle"
+  "at": [0, -160]
+  "r": 14
+  "fill": "#fbbf24"
+  "alpha": 0
+
+"caption":
+  "kind": "text"
+  "at": [960, 880]
+  "value": "Structure in SFGN · Motion in opaque anim block · Pure Rust eval(t)"
+  "font": "mono 24"
+  "fill": "#94a3b8"
+  "align": "center"
+  "alpha": 0
+
+"timeline":
+  "kind": "timeline"
+  "body": """anim
+seq:
+  cue "draw_ring"
+  at +0.0..+0.9  ring.draw: 0 -> 1 @ out_cubic
+  cue "reveal_box"
+  par:
+    at +0.0..+0.5  box.alpha: 0 -> 1 @ in_out
+    at +0.2..+0.6  lbl.alpha: 0 -> 1 @ in_out
+    at +0.0..+0.8  caption.alpha: 0 -> 1 @ in_out
+  cue "integer_steps"
+  par:
+    at +0.0..+0.3  lbl.value: "0" -> "8" @ step
+    at +0.3..+0.6  lbl.value: "8" -> "16" @ step
+    at +0.6..+0.9  lbl.value: "16" -> "42" @ step
+    at +0.0..+1.0  arc_progress.sweep: 0 -> 270 @ out_cubic
+    at +0.0..+0.9  orbit_dot.alpha: 0 -> 1 @ in_out
+  cue "spring_expand"
+  par:
+    at +0.0..+1.0  ring.r: 160 -> 225 @ spring
+    at +0.0..+1.0  box.stroke: #64748b -> #38bdf8 @ in_out
+"""

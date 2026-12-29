@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sfgn-core",
+    "crates/anim-core",
+    "crates/anim-wasm",
+    "crates/anim-server",
+    "crates/anim-cli",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+version = "0.1.0"

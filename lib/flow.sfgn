@@ -1,0 +1,117 @@
+>:
+  "kind": "scene"
+  "title": "Pipeline Flow & Routing Primitives Library"
+  > ["node_port", "packet_orb", "bus_junction", "waveform_bar"]
+
+# Processing stage box with left/right sockets, status LED, title, and subtitle.
+"node_port":
+  "kind": "group"
+  > ["np_box", "np_in", "np_out", "np_led", "np_title", "np_sub"]
+
+"np_box":
+  "kind": "rect"
+  "size": [196, 94]
+  "radius": 14
+  "fill": "#0d1628"
+  "stroke": "#38bdf8"
+  "width": 2.5
+
+"np_in":
+  "kind": "circle"
+  "at": [-98, 0]
+  "r": 6
+  "fill": "#0f172a"
+  "stroke": "#38bdf8"
+  "width": 2
+
+"np_out":
+  "kind": "circle"
+  "at": [98, 0]
+  "r": 6
+  "fill": "#0f172a"
+  "stroke": "#38bdf8"
+  "width": 2
+
+"np_led":
+  "kind": "circle"
+  "at": [-74, -26]
+  "r": 5
+  "fill": "#34d399"
+
+"np_title":
+  "kind": "text"
+  "at": [0, -8]
+  "value": "STAGE"
+  "font": "mono bold 19"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"np_sub":
+  "kind": "text"
+  "at": [0, 20]
+  "value": "READY"
+  "font": "mono 13"
+  "fill": "#94a3b8"
+  "align": "center"
+
+# Luminous multi-layer packet orb for `travel` tracks along lines or cubic curves.
+"packet_orb":
+  "kind": "group"
+  > ["pk_halo", "pk_core", "pk_hot"]
+
+"pk_halo":
+  "kind": "circle"
+  "r": 16
+  "fill": "#38bdf8"
+  "alpha": 0.28
+
+"pk_core":
+  "kind": "circle"
+  "r": 8
+  "fill": "#38bdf8"
+
+"pk_hot":
+  "kind": "circle"
+  "r": 3.5
+  "fill": "#f8fafc"
+
+# Compact router junction with outer dashed ring and center hub.
+"bus_junction":
+  "kind": "group"
+  > ["bj_ring", "bj_inner", "bj_hub"]
+
+"bj_ring":
+  "kind": "circle"
+  "r": 18
+  "stroke": "#34d399"
+  "width": 2
+  "dash": true
+
+"bj_inner":
+  "kind": "circle"
+  "r": 11
+  "fill": "#0d1628"
+  "stroke": "#38bdf8"
+  "width": 2
+
+"bj_hub":
+  "kind": "circle"
+  "r": 4
+  "fill": "#f8fafc"
+
+# Vertical symmetric meter bar centered at (0, 0).
+"waveform_bar":
+  "kind": "group"
+  > ["wb_rail", "wb_bar"]
+
+"wb_rail":
+  "kind": "rect"
+  "size": [14, 152]
+  "radius": 7
+  "fill": "#101b30"
+
+"wb_bar":
+  "kind": "rect"
+  "size": [14, 48]
+  "radius": 7
+  "fill": "#38bdf8"

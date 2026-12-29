@@ -1,0 +1,154 @@
+>:
+  "kind": "scene"
+  "title": "Reusable Bits & Register Library"
+  > ["bit_cell", "nibble_box", "byte_strip_4", "mask_gate", "byte_field"]
+
+"bit_cell":
+  "kind": "group"
+  > ["bg", "val"]
+
+"bg":
+  "kind": "rect"
+  "size": [48, 56]
+  "radius": 8
+  "fill": "#1e293b"
+  "stroke": "#475569"
+  "width": 2
+
+"val":
+  "kind": "text"
+  "value": "0"
+  "font": "mono bold 26"
+  "fill": "#e2e8f0"
+  "align": "center"
+
+"nibble_box":
+  "kind": "group"
+  > ["frame", "bits", "idx"]
+
+"frame":
+  "kind": "rect"
+  "size": [156, 78]
+  "radius": 12
+  "fill": "#111c30"
+  "stroke": "#38bdf8"
+  "width": 2.5
+
+"bits":
+  "kind": "text"
+  "value": "0000"
+  "font": "mono bold 30"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"idx":
+  "kind": "text"
+  "at": [0, 56]
+  "value": "b3..b0"
+  "font": "mono 15"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"byte_strip_4":
+  "kind": "group"
+  > ["slot"#0, "slot"#1, "slot"#2, "slot"#3, "caption"]
+
+"slot"#0:
+  "kind": "rect"
+  "at": [-168, 0]
+  "size": [104, 62]
+  "radius": 9
+  "fill": "#1e293b"
+  "stroke": "#64748b"
+  "width": 2
+
+"slot"#1:
+  "kind": "rect"
+  "at": [-56, 0]
+  "size": [104, 62]
+  "radius": 9
+  "fill": "#112a3e"
+  "stroke": "#38bdf8"
+  "width": 2.5
+
+"slot"#2:
+  "kind": "rect"
+  "at": [56, 0]
+  "size": [104, 62]
+  "radius": 9
+  "fill": "#1f2436"
+  "stroke": "#a78bfa"
+  "width": 2
+
+"slot"#3:
+  "kind": "rect"
+  "at": [168, 0]
+  "size": [104, 62]
+  "radius": 9
+  "fill": "#2c2214"
+  "stroke": "#fbbf24"
+  "width": 2
+
+"caption":
+  "kind": "text"
+  "at": [0, 52]
+  "value": "4-word layout"
+  "font": "mono 16"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"mask_gate":
+  "kind": "group"
+  > ["body", "op", "mask"]
+
+"body":
+  "kind": "rect"
+  "size": [180, 74]
+  "radius": 14
+  "fill": "#172033"
+  "stroke": "#34d399"
+  "width": 2.5
+
+"op":
+  "kind": "text"
+  "at": [0, -15]
+  "value": "AND"
+  "font": "mono bold 18"
+  "fill": "#34d399"
+  "align": "center"
+
+"mask":
+  "kind": "text"
+  "at": [0, 14]
+  "value": "0x0F0F"
+  "font": "mono 20"
+  "fill": "#f8fafc"
+  "align": "center"
+
+"byte_field":
+  "kind": "group"
+  > ["field_bg", "range", "name"]
+
+"field_bg":
+  "kind": "rect"
+  "size": [220, 66]
+  "radius": 10
+  "fill": "#1e293b"
+  "stroke": "#64748b"
+  "width": 2
+
+"range":
+  "kind": "text"
+  "at": [0, -14]
+  "value": "0..16 B"
+  "font": "mono 14"
+  "fill": "#94a3b8"
+  "align": "center"
+
+"name":
+  "kind": "text"
+  "at": [0, 13]
+  "value": "field"
+  "font": "mono bold 19"
+  "fill": "#f8fafc"
+  "align": "center"
